@@ -9,6 +9,8 @@ from app.contracts import (
     LocalPlan,
 )
 
+from app.agents.local_choice import rank_options
+from app.model_client import ModelClient
 from app.telemetry import observe
 from app.tools.transfers import (
     find_airport_transfer,
@@ -26,6 +28,7 @@ def local(
     search_result: SearchResult,
     *,
     weather_mode: str = "fixture",
+    client: ModelClient | None = None,
 ) -> tuple[LocalPlan, ...]:
     """Build local plans for flight and hotel combinations."""
 
@@ -176,6 +179,9 @@ def local(
                                     request.dietary_preferences
                                 ),
                             )
+
+                        if client is not None:
+                            options_cache[key] = rank_options(options_cache[key], client)
 
                     options = options_cache[key]
 

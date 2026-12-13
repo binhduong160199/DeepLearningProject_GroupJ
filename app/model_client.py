@@ -34,7 +34,8 @@ class ModelClient:
         self.json_mode = json_mode
 
     def complete[T: BaseModel](
-        self, prompt: str, context: str, output: type[T], *, timeout: float
+        self, prompt: str, context: str, output: type[T], *, timeout: float,
+        span_name: str = "model.coordinator.intake",
     ) -> T:
         payload = {
             "model": self.model,
@@ -45,7 +46,7 @@ class ModelClient:
         }
         if self.json_mode:
             payload["response_format"] = {"type": "json_object"}
-        with observe("model.coordinator.intake") as span:
+        with observe(span_name) as span:
             span.set_attribute("gen_ai.request.model", self.model)
             try:
                 response = self.http.post(
