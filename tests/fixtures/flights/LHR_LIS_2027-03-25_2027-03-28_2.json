@@ -1,0 +1,61 @@
+{
+  "fixture_id": "flights-lhr-lis-expired-and-gbp",
+  "origin_iata": "LHR",
+  "destination_iata": "LIS",
+  "outbound_date": "2027-03-25",
+  "return_date": "2027-03-28",
+  "adults": 2,
+  "retrieved_at": "2027-03-01T12:00:00+00:00",
+  "offers": [
+    {
+      "flight_id": "EXP1",
+      "provider_offer_id": "off_fixture_expired_1",
+      "currency": "EUR",
+      "expires_at": "2027-02-28T12:00:00+00:00",
+      "party_fare_minor": 31000,
+      "included_carry_on_per_person": 1,
+      "carry_on_fee_per_traveler_minor": 0,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "LIS",
+          "departure_at": "2027-03-25T17:00:00+00:00",
+          "arrival_at": "2027-03-25T20:00:00+00:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "LIS",
+          "destination_iata": "LHR",
+          "departure_at": "2027-03-28T15:00:00+00:00",
+          "arrival_at": "2027-03-28T18:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "flight_id": "GBP1",
+      "provider_offer_id": "off_fixture_gbp_1",
+      "currency": "GBP",
+      "expires_at": "2027-03-05T12:00:00+00:00",
+      "party_fare_minor": 29500,
+      "included_carry_on_per_person": 1,
+      "carry_on_fee_per_traveler_minor": 0,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "LIS",
+          "departure_at": "2027-03-25T16:00:00+00:00",
+          "arrival_at": "2027-03-25T19:00:00+00:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "LIS",
+          "destination_iata": "LHR",
+          "departure_at": "2027-03-28T16:00:00+00:00",
+          "arrival_at": "2027-03-28T19:00:00+00:00"
+        }
+      ]
+    }
+  ]
+}

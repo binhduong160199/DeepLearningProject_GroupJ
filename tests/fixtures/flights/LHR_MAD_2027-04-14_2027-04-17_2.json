@@ -1,0 +1,87 @@
+{
+  "fixture_id": "flights-lhr-mad-2027-04-14-2027-04-17-2",
+  "origin_iata": "LHR",
+  "destination_iata": "MAD",
+  "outbound_date": "2027-04-14",
+  "return_date": "2027-04-17",
+  "adults": 2,
+  "retrieved_at": "2027-03-01T12:00:00+00:00",
+  "offers": [
+    {
+      "flight_id": "MA",
+      "provider_offer_id": "off_fixture_lhr_mad_a",
+      "currency": "EUR",
+      "expires_at": "2027-04-01T12:00:00+00:00",
+      "party_fare_minor": 29000,
+      "included_carry_on_per_person": 0,
+      "carry_on_fee_per_traveler_minor": 3500,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "MAD",
+          "departure_at": "2027-04-14T18:30:00",
+          "arrival_at": "2027-04-14T22:00:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "MAD",
+          "destination_iata": "LHR",
+          "departure_at": "2027-04-17T17:00:00+02:00",
+          "arrival_at": "2027-04-17T18:30:00+01:00"
+        }
+      ]
+    },
+    {
+      "flight_id": "MB",
+      "provider_offer_id": "off_fixture_lhr_mad_b",
+      "currency": "EUR",
+      "expires_at": "2027-04-01T12:00:00+00:00",
+      "party_fare_minor": 33000,
+      "included_carry_on_per_person": 1,
+      "carry_on_fee_per_traveler_minor": 4000,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "MAD",
+          "departure_at": "2027-04-14T16:15:00+01:00",
+          "arrival_at": "2027-04-14T19:45:00+02:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "MAD",
+          "destination_iata": "LHR",
+          "departure_at": "2027-04-17T15:30:00+02:00",
+          "arrival_at": "2027-04-17T17:00:00+01:00"
+        }
+      ]
+    },
+    {
+      "flight_id": "MC",
+      "provider_offer_id": "off_fixture_lhr_mad_c",
+      "currency": "EUR",
+      "expires_at": "2027-04-01T12:00:00+00:00",
+      "party_fare_minor": 26500,
+      "included_carry_on_per_person": 0,
+      "carry_on_fee_per_traveler_minor": null,
+      "baggage_unknown_reason": "carrier_carry_on_fee_unknown",
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "MAD",
+          "departure_at": "2027-04-14T14:00:00+01:00",
+          "arrival_at": "2027-04-14T17:30:00+02:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "MAD",
+          "destination_iata": "LHR",
+          "departure_at": "2027-04-17T14:00:00+02:00",
+          "arrival_at": "2027-04-17T15:30:00+01:00"
+        }
+      ]
+    }
+  ]
+}

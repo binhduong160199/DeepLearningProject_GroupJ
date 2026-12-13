@@ -1,0 +1,103 @@
+{
+  "destination_city_id": "lisbon",
+  "timezone": "Europe/Lisbon",
+  "currency": "EUR",
+  "catalog_reference": "catalog:lisbon:v1",
+  "hotels": [
+    {
+      "hotel_id": "H1",
+      "name": "Baixa Central Inn",
+      "hotel_area": "center",
+      "capacity": 2,
+      "available_from": "2027-03-01",
+      "available_to": "2027-06-30",
+      "nightly_rate_minor": 9000,
+      "check_in_policy": "Standard check-in until 23:30 local time",
+      "latest_check_in_local_time": "23:30",
+      "cutoff_next_day": false,
+      "amenities": ["wifi", "elevator", "breakfast_optional"],
+      "mandatory_fees": [
+        {
+          "fee_id": "cleaning",
+          "basis": "per_stay",
+          "amount_minor": 3000
+        }
+      ]
+    },
+    {
+      "hotel_id": "H2",
+      "name": "Rossio NightOwl Hotel",
+      "hotel_area": "center",
+      "capacity": 3,
+      "available_from": "2027-03-01",
+      "available_to": "2027-06-30",
+      "nightly_rate_minor": 10000,
+      "check_in_policy": "24h reception; late check-in until 01:30 next day",
+      "latest_check_in_local_time": "01:30",
+      "cutoff_next_day": true,
+      "amenities": ["wifi", "24h_reception", "late_check_in", "ac"],
+      "mandatory_fees": [
+        {
+          "fee_id": "city_tax",
+          "basis": "per_traveler",
+          "amount_minor": 1000
+        }
+      ]
+    },
+    {
+      "hotel_id": "H3",
+      "name": "Alfama Single Studio",
+      "hotel_area": "alfama",
+      "capacity": 1,
+      "available_from": "2027-03-01",
+      "available_to": "2027-06-30",
+      "nightly_rate_minor": 7500,
+      "check_in_policy": "Self check-in until 21:00 local time",
+      "latest_check_in_local_time": "21:00",
+      "cutoff_next_day": false,
+      "amenities": ["wifi"],
+      "mandatory_fees": []
+    },
+    {
+      "hotel_id": "H4",
+      "name": "Chiado Terrace Suites",
+      "hotel_area": "baixa",
+      "capacity": 4,
+      "available_from": "2027-03-01",
+      "available_to": "2027-06-30",
+      "nightly_rate_minor": 11500,
+      "check_in_policy": "Front desk open until 22:30 local time",
+      "latest_check_in_local_time": "22:30",
+      "cutoff_next_day": false,
+      "amenities": ["wifi", "elevator", "late_check_in", "family_room"],
+      "mandatory_fees": [
+        {
+          "fee_id": "resort_fee",
+          "basis": "per_night",
+          "amount_minor": 1500
+        }
+      ]
+    },
+    {
+      "hotel_id": "H5",
+      "name": "Parque Tejo Lodge",
+      "hotel_area": "parque_das_nacoes",
+      "capacity": 2,
+      "available_from": "2027-03-01",
+      "available_to": "2027-06-30",
+      "nightly_rate_minor": 8000,
+      "check_in_policy": "Check-in until 23:00 local time",
+      "latest_check_in_local_time": "23:00",
+      "cutoff_next_day": false,
+      "amenities": ["wifi", "gym"],
+      "mandatory_fees": [
+        {
+          "fee_id": "municipal_levy",
+          "basis": "per_stay",
+          "amount_minor": null,
+          "unknown_reason": "local_city_tax_unconfirmed"
+        }
+      ]
+    }
+  ]
+}

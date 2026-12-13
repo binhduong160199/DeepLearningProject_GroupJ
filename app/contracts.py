@@ -75,6 +75,7 @@ class PriceLine(Contract):
     category: Literal["flight", "baggage", "hotel", "hotel_fee", "inbound", "outbound"]
     amount_minor: Money | None
     source: SourceRef
+    unknown_reason: Text | None = None
 
 
 class FlightSegment(Contract):
@@ -90,6 +91,9 @@ class FlightOffer(Contract):
     inbound: tuple[FlightSegment, ...] = Field(min_length=1)
     price_lines: tuple[PriceLine, ...]
     source: SourceRef
+    provider_offer_id: Text | None = None
+    currency: Literal["EUR"] = "EUR"
+    included_carry_on_per_person: Bags | None = None
 
 
 class HotelOffer(Contract):
@@ -102,6 +106,8 @@ class HotelOffer(Contract):
     amenities: tuple[Text, ...] = ()
     price_lines: tuple[PriceLine, ...]
     source: SourceRef
+    currency: Literal["EUR"] = "EUR"
+    check_in_policy: Text | None = None
 
 
 class Handoff(Contract):

@@ -1,0 +1,87 @@
+{
+  "fixture_id": "flights-lhr-lis-2027-03-10-2027-03-13-2",
+  "origin_iata": "LHR",
+  "destination_iata": "LIS",
+  "outbound_date": "2027-03-10",
+  "return_date": "2027-03-13",
+  "adults": 2,
+  "retrieved_at": "2027-03-01T12:00:00+00:00",
+  "offers": [
+    {
+      "flight_id": "A",
+      "provider_offer_id": "off_fixture_lhr_lis_a",
+      "currency": "EUR",
+      "expires_at": "2027-03-05T12:00:00+00:00",
+      "party_fare_minor": 30000,
+      "included_carry_on_per_person": 0,
+      "carry_on_fee_per_traveler_minor": 4000,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "LIS",
+          "departure_at": "2027-03-10T18:40:00+00:00",
+          "arrival_at": "2027-03-10T21:40:00+00:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "LIS",
+          "destination_iata": "LHR",
+          "departure_at": "2027-03-13T16:00:00+00:00",
+          "arrival_at": "2027-03-13T19:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "flight_id": "B",
+      "provider_offer_id": "off_fixture_lhr_lis_b",
+      "currency": "EUR",
+      "expires_at": "2027-03-05T12:00:00+00:00",
+      "party_fare_minor": 34000,
+      "included_carry_on_per_person": 1,
+      "carry_on_fee_per_traveler_minor": 4500,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "LIS",
+          "departure_at": "2027-03-10T17:40:00+00:00",
+          "arrival_at": "2027-03-10T20:40:00+00:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "LIS",
+          "destination_iata": "LHR",
+          "departure_at": "2027-03-13T16:00:00+00:00",
+          "arrival_at": "2027-03-13T19:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "flight_id": "C",
+      "provider_offer_id": "off_fixture_lhr_lis_c",
+      "currency": "EUR",
+      "expires_at": "2027-03-05T12:00:00+00:00",
+      "party_fare_minor": 28000,
+      "included_carry_on_per_person": 0,
+      "carry_on_fee_per_traveler_minor": null,
+      "baggage_unknown_reason": "carrier_carry_on_fee_unknown",
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "LIS",
+          "departure_at": "2027-03-10T15:15:00+00:00",
+          "arrival_at": "2027-03-10T18:15:00+00:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "LIS",
+          "destination_iata": "LHR",
+          "departure_at": "2027-03-13T14:30:00+00:00",
+          "arrival_at": "2027-03-13T17:30:00+00:00"
+        }
+      ]
+    }
+  ]
+}

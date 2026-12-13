@@ -1,0 +1,153 @@
+{
+  "data": {
+    "id": "orq_0000A1B2C3D4E5F6",
+    "live_mode": false,
+    "offers": [
+      {
+        "id": "off_duffel_late_bag_fee",
+        "total_currency": "EUR",
+        "total_amount": "300.00",
+        "expires_at": "2027-03-01T12:30:00Z",
+        "passengers": [
+          {"id": "pas_1", "type": "adult"},
+          {"id": "pas_2", "type": "adult"}
+        ],
+        "slices": [
+          {
+            "id": "sli_out_1",
+            "segments": [
+              {
+                "id": "seg_out_1",
+                "origin": {"iata_code": "LHR"},
+                "destination": {"iata_code": "LIS"},
+                "departing_at": "2027-03-10T18:40:00",
+                "arriving_at": "2027-03-10T21:40:00",
+                "passengers": [
+                  {"passenger_id": "pas_1", "baggages": []},
+                  {"passenger_id": "pas_2", "baggages": []}
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sli_in_1",
+            "segments": [
+              {
+                "id": "seg_in_1",
+                "origin": {"iata_code": "LIS"},
+                "destination": {"iata_code": "LHR"},
+                "departing_at": "2027-03-13T16:00:00",
+                "arriving_at": "2027-03-13T19:00:00",
+                "passengers": [
+                  {"passenger_id": "pas_1", "baggages": []},
+                  {"passenger_id": "pas_2", "baggages": []}
+                ]
+              }
+            ]
+          }
+        ],
+        "available_services": [
+          {
+            "id": "ase_carry_on_1",
+            "type": "baggage",
+            "total_amount": "40.00",
+            "total_currency": "EUR",
+            "passenger_ids": ["pas_1"],
+            "segment_ids": ["seg_out_1", "seg_in_1"],
+            "metadata": {"type": "carry_on"}
+          }
+        ]
+      },
+      {
+        "id": "off_duffel_earlier_included",
+        "total_currency": "EUR",
+        "total_amount": "340.00",
+        "expires_at": "2027-03-01T12:30:00Z",
+        "passengers": [
+          {"id": "pas_1", "type": "adult"},
+          {"id": "pas_2", "type": "adult"}
+        ],
+        "slices": [
+          {
+            "id": "sli_out_2",
+            "segments": [
+              {
+                "id": "seg_out_2",
+                "origin": {"iata_code": "LHR"},
+                "destination": {"iata_code": "LIS"},
+                "departing_at": "2027-03-10T17:40:00+00:00",
+                "arriving_at": "2027-03-10T20:40:00+00:00",
+                "passengers": [
+                  {"passenger_id": "pas_1", "baggages": [{"type": "carry_on", "quantity": 1}]},
+                  {"passenger_id": "pas_2", "baggages": [{"type": "carry_on", "quantity": 1}]}
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sli_in_2",
+            "segments": [
+              {
+                "id": "seg_in_2",
+                "origin": {"iata_code": "LIS"},
+                "destination": {"iata_code": "LHR"},
+                "departing_at": "2027-03-13T16:00:00+00:00",
+                "arriving_at": "2027-03-13T19:00:00+00:00",
+                "passengers": [
+                  {"passenger_id": "pas_1", "baggages": [{"type": "carry_on", "quantity": 1}]},
+                  {"passenger_id": "pas_2", "baggages": [{"type": "carry_on", "quantity": 1}]}
+                ]
+              }
+            ]
+          }
+        ],
+        "available_services": []
+      },
+      {
+        "id": "off_duffel_unknown_bag",
+        "total_currency": "EUR",
+        "total_amount": "285.00",
+        "expires_at": "2027-03-01T12:30:00Z",
+        "passengers": [
+          {"id": "pas_1", "type": "adult"},
+          {"id": "pas_2", "type": "adult"}
+        ],
+        "slices": [
+          {
+            "id": "sli_out_3",
+            "segments": [
+              {
+                "id": "seg_out_3",
+                "origin": {"iata_code": "LHR"},
+                "destination": {"iata_code": "LIS"},
+                "departing_at": "2027-03-10T15:15:00+00:00",
+                "arriving_at": "2027-03-10T18:15:00+00:00",
+                "passengers": [
+                  {"passenger_id": "pas_1", "baggages": []},
+                  {"passenger_id": "pas_2", "baggages": []}
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sli_in_3",
+            "segments": [
+              {
+                "id": "seg_in_3",
+                "origin": {"iata_code": "LIS"},
+                "destination": {"iata_code": "LHR"},
+                "departing_at": "2027-03-13T14:30:00+00:00",
+                "arriving_at": "2027-03-13T17:30:00+00:00",
+                "passengers": [
+                  {"passenger_id": "pas_1", "baggages": []},
+                  {"passenger_id": "pas_2", "baggages": []}
+                ]
+              }
+            ]
+          }
+        ],
+        "available_services": []
+      }
+    ]
+  }
+}

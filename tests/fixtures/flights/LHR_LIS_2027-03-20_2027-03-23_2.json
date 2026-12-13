@@ -1,0 +1,10 @@
+{
+  "fixture_id": "flights-lhr-lis-no-offers",
+  "origin_iata": "LHR",
+  "destination_iata": "LIS",
+  "outbound_date": "2027-03-20",
+  "return_date": "2027-03-23",
+  "adults": 2,
+  "retrieved_at": "2027-03-01T12:00:00+00:00",
+  "offers": []
+}
