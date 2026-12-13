@@ -1,0 +1,96 @@
+{
+  "destination_city_id": "madrid",
+  "currency": "EUR",
+  "source": "fixture",
+  "catalog_reference": "dining:madrid:v1",
+  "restaurants": [
+    {
+      "restaurant_id": "MAD-R01",
+      "name": "Green Madrid",
+      "area": "center",
+      "opening_time": "11:00",
+      "closing_time": "23:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 1900,
+      "dietary_tags": [
+        "vegetarian",
+        "vegan"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "restaurant_id": "MAD-R02",
+      "name": "Sol Healthy Kitchen",
+      "area": "sol",
+      "opening_time": "12:00",
+      "closing_time": "23:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 2100,
+      "dietary_tags": [
+        "vegetarian",
+        "low_carb"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "restaurant_id": "MAD-R03",
+      "name": "Retiro Garden Cafe",
+      "area": "retiro",
+      "opening_time": "08:00",
+      "closing_time": "16:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 1400,
+      "dietary_tags": [
+        "vegetarian",
+        "vegan"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "restaurant_id": "MAD-R04",
+      "name": "Spanish Traditional",
+      "area": "center",
+      "opening_time": "12:00",
+      "closing_time": "23:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 2400,
+      "dietary_tags": null,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "restaurant_id": "MAD-R05",
+      "name": "Madrid Protein Grill",
+      "area": "chamartin",
+      "opening_time": "12:00",
+      "closing_time": "22:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 2600,
+      "dietary_tags": [
+        "low_carb",
+        "gluten_free"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "restaurant_id": "MAD-R06",
+      "name": "Central Vegan House",
+      "area": "center",
+      "opening_time": "17:00",
+      "closing_time": "23:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 2000,
+      "dietary_tags": [
+        "vegetarian",
+        "vegan",
+        "gluten_free"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    }
+  ]
+}

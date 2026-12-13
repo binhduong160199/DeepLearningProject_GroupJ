@@ -1,0 +1,26 @@
+{
+  "destination_city_id": "madrid",
+  "city_name": "Madrid",
+  "country": "Spain",
+  "country_code": "ES",
+  "timezone": "Europe/Madrid",
+  "currency": "EUR",
+  "coordinates": {
+    "latitude": 40.4168,
+    "longitude": -3.7038
+  },
+  "airport_codes": ["MAD"],
+  "hotel_areas": [
+    "center",
+    "sol",
+    "retiro",
+    "chamartin"
+  ],
+  "arrival_buffer_minutes": 45,
+  "departure_buffer_minutes": 120,
+  "catalogs": {
+    "transfers": "data/transfers/madrid.json",
+    "activities": "data/activities/madrid.json",
+    "dining": "data/dining/madrid.json"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "destination_city_id": "madrid",
+  "currency": "EUR",
+  "source": "fixture",
+  "catalog_reference": "activities:madrid:v1",
+  "activities": [
+    {
+      "activity_id": "MAD-A01",
+      "name": "Madrid Art Museum",
+      "area": "center",
+      "type": "indoor",
+      "opening_time": "10:00",
+      "closing_time": "20:00",
+      "duration_minutes": 120,
+      "price_per_person_minor": 1800,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "activity_id": "MAD-A02",
+      "name": "Retiro Garden Walk",
+      "area": "retiro",
+      "type": "outdoor",
+      "opening_time": "08:00",
+      "closing_time": "21:00",
+      "duration_minutes": 90,
+      "price_per_person_minor": 0,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "activity_id": "MAD-A03",
+      "name": "Old Town Walking Tour",
+      "area": "sol",
+      "type": "outdoor",
+      "opening_time": "09:00",
+      "closing_time": "19:00",
+      "duration_minutes": 120,
+      "price_per_person_minor": 1000,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "activity_id": "MAD-A04",
+      "name": "Science Experience Center",
+      "area": "chamartin",
+      "type": "indoor",
+      "opening_time": "10:00",
+      "closing_time": "18:00",
+      "duration_minutes": 90,
+      "price_per_person_minor": 1600,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "activity_id": "MAD-A05",
+      "name": "Spanish Heritage Gallery",
+      "area": "sol",
+      "type": "indoor",
+      "opening_time": "09:00",
+      "closing_time": "18:00",
+      "duration_minutes": 90,
+      "price_per_person_minor": 1200,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "activity_id": "MAD-A06",
+      "name": "Central City Park",
+      "area": "center",
+      "type": "outdoor",
+      "opening_time": "07:00",
+      "closing_time": "21:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 0,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    }
+  ]
+}
