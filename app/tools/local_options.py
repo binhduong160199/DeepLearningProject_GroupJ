@@ -148,6 +148,8 @@ def search_local_options(
 
     for item in activity_catalog["activities"]:
 
+        if not item.get("opening_time") or not item.get("closing_time"):
+            continue
         duration = item["duration_minutes"]
 
         if not is_open(
@@ -200,6 +202,11 @@ def search_local_options(
         })
 
     for item in dining_catalog["restaurants"]:
+        if not item.get("opening_time") or not item.get("closing_time"):
+            unknown_restaurants.append({"restaurant_id": item["restaurant_id"],
+                                        "opening_status": "unknown", "dietary_match": "unknown",
+                                        "source": item["source"]})
+            continue
 
         if not is_open(
             item["opening_time"],

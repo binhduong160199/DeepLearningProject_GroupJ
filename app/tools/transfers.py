@@ -4,6 +4,8 @@ import json
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
+import re
+from pydantic import BaseModel, Field
 from zoneinfo import ZoneInfo
 
 from app.contracts import (
@@ -15,11 +17,31 @@ from app.contracts import (
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
+class Coordinates(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+
+
+class Destination(BaseModel):
+    destination_city_id: str
+    city_name: str
+    country: str
+    country_code: str
+    currency: str
+    airport_codes: list[str] = Field(min_length=1)
+    hotel_areas: list[str] = Field(min_length=1)
+    timezone: str
+    coordinates: Coordinates
+    catalogs: dict[str, str]
+    arrival_buffer_minutes: int = Field(ge=0)
+    departure_buffer_minutes: int = Field(ge=0)
+
+
 @lru_cache(maxsize=16)
 def load_catalog(city_id: str, category: str) -> dict:
     """Load a supported local data catalog."""
 
-    if city_id not in {"lisbon", "madrid"}:
+    if not re.fullmatch(r"[a-z][a-z0-9_-]*", city_id) or not (DATA_DIR / "destinations" / f"{city_id}.json").is_file():
         raise ValueError(f"Unsupported destination: {city_id}")
 
     if category not in {"destinations", "transfers"}:
@@ -33,7 +55,7 @@ def load_catalog(city_id: str, category: str) -> dict:
     if data["destination_city_id"] != city_id:
         raise ValueError("Destination ID mismatch")
 
-    return data
+    return Destination.model_validate(data).model_dump() if category == "destinations" else data
 
 
 def create_price_line(
@@ -97,119 +119,86 @@ def find_airport_transfer(
     duration = timedelta(minutes=schedule["duration_minutes"])
     reference = catalog["catalog_reference"]
 
-    if direction == "inbound":
-        ready = flight_time + timedelta(
-            minutes=destination["arrival_buffer_minutes"]
-        )
-        service_date = ready.date()
-    else:
-        target = flight_time - timedelta(
-            minutes=destination["departure_buffer_minutes"]
-        )
-        service_date = target.date()
+    def shift(value, delta):
+        return (value.astimezone(timezone.utc) + delta).astimezone(tz)
 
-    if service_date.isoformat() not in schedule["service_dates"]:
+    arriving = direction == "inbound"
+    airport = catalog["airport_code"]
+    if airport not in destination["airport_codes"] or catalog["timezone"] != destination["timezone"]:
+        raise ValueError("Invalid transfer catalog")
+    origin, end = (airport, hotel_area) if arriving else (hotel_area, airport)
+    offset = destination["arrival_buffer_minutes"] if arriving else -destination["departure_buffer_minutes"]
+    anchor = shift(flight_time, timedelta(minutes=offset))
+    day = anchor.date()
+    if schedule.get("stale") or schedule.get("valid_until", "9999-12-31") < day.isoformat():
+        return None, "stale_schedule"
+
+    def make(mode, ready, depart, arrive, cost, reason=None):
+        return TransferPlan(
+            direction=direction, from_area=origin, to_area=end, mode=mode,
+            ready_at=ready, departure_at=depart, arrival_at=arrive,
+            price_lines=(create_price_line(city_id, direction, mode, cost, reference),),
+            fallback_reason=reason,
+        )
+
+    # Only use listed service dates. Hours 24..47 refer to the following day.
+    slots = set()
+    for delta in (-1, 0, 1):
+        service = day + timedelta(days=delta)
+        if service.isoformat() not in schedule["service_dates"]:
+            continue
+        for clock in schedule["departures"]:
+            h, m = map(int, clock.split(":"))
+            if not (0 <= h < 48 and 0 <= m < 60):
+                raise ValueError("Invalid departure")
+            slot = datetime.combine(service, datetime.min.time(), tzinfo=tz) + timedelta(hours=h, minutes=m)
+            if slot.date() not in (day, day + timedelta(days=1 if arriving else -1)):
+                continue
+            # A local timestamp during a spring-forward gap does not exist.
+            if datetime.fromtimestamp(slot.timestamp(), tz) == slot:
+                slots.add(slot)
+    covered = day.isoformat() in schedule["service_dates"] or any(t.date() == day for t in slots)
+    if not covered:
         return None, "missing_schedule"
 
-    departures = sorted(schedule["departures"])
-
-    if direction == "outbound":
-        departures.reverse()
-
     failure = "missed_transfer"
-
-    for departure in departures:
-        departure_time = datetime.combine(
-            service_date,
-            datetime.strptime(departure, "%H:%M").time(),
-            tzinfo=tz,
-        )
-
-        if direction == "inbound":
-            if departure_time < ready:
+    choices = []
+    terminal_walk = timedelta(minutes=schedule.get("terminal_walk_minutes", 0))
+    for depart in sorted(slots, reverse=not arriving):
+        if arriving:
+            if depart.timestamp() < anchor.timestamp():
                 continue
-
-            arrival = departure_time + duration + walk
-
-            if latest_check_in_at and arrival > latest_check_in_at:
+            ready = anchor
+            arrive = shift(depart, duration + walk)
+            if latest_check_in_at and arrive.timestamp() > latest_check_in_at.timestamp():
                 failure = "missed_check_in"
                 continue
-
-            ready_at = ready
-
         else:
-            terminal_walk = timedelta(
-                minutes=schedule.get("terminal_walk_minutes", 0)
-            )
-
-            arrival = departure_time + duration + terminal_walk
-
-            if arrival > target:
+            arrive = shift(depart, duration + terminal_walk)
+            if arrive.timestamp() > anchor.timestamp():
                 continue
+            ready = shift(depart, -walk)
+        choices.append(make(schedule["mode"], ready, depart, arrive,
+                            schedule["price_per_person_minor"] * adults))
+        if len(choices) == 2:
+            break
 
-            ready_at = departure_time - walk
-
-        cost = schedule["price_per_person_minor"] * adults
-
-        price = create_price_line(
-            city_id,
-            direction,
-            schedule["mode"],
-            cost,
-            reference,
-        )
-
-        return TransferPlan(
-            mode=schedule["mode"],
-            ready_at=ready_at,
-            departure_at=departure_time,
-            arrival_at=arrival,
-            price_lines=(price,),
-        ), None
-
-    # Respect mandatory public transport requirements.
-    if transport_preference == "public_only":
+    taxi = catalog.get("fallback") or {}
+    if transport_preference != "public_only" and taxi.get("available"):
+        if adults > taxi["max_passengers"]:
+            failure = "taxi_capacity_exceeded"
+        else:
+            ride = timedelta(minutes=taxi["duration_minutes"])
+            wait = timedelta(minutes=taxi["wait_minutes"])
+            depart = shift(anchor, wait if arriving else -ride)
+            arrive = shift(depart, ride) if arriving else anchor
+            ready = anchor if arriving else shift(depart, -wait)
+            if arriving and latest_check_in_at and arrive.timestamp() > latest_check_in_at.timestamp():
+                failure = "missed_check_in"
+            else:
+                backup = make(taxi["mode"], ready, depart, arrive, taxi["price_per_party_minor"],
+                              None if choices else failure)
+                choices[1:] = [backup]
+    if not choices:
         return None, failure
-
-    # Try a priced taxi fallback.
-    fallback = catalog["fallback"]
-
-    if not fallback["available"]:
-        return None, failure
-
-    if adults > fallback["max_passengers"]:
-        return None, "taxi_capacity_exceeded"
-
-    taxi_duration = timedelta(
-        minutes=fallback["duration_minutes"]
-    )
-    wait = timedelta(minutes=fallback["wait_minutes"])
-
-    if direction == "inbound":
-        ready_at = ready
-        departure_time = ready_at + wait
-        arrival = departure_time + taxi_duration
-
-        if latest_check_in_at and arrival > latest_check_in_at:
-            return None, "missed_check_in"
-
-    else:
-        arrival = target
-        departure_time = target - taxi_duration
-        ready_at = departure_time - wait
-
-    price = create_price_line(
-        city_id,
-        direction,
-        fallback["mode"],
-        fallback["price_per_party_minor"],
-        reference,
-    )
-
-    return TransferPlan(
-        mode=fallback["mode"],
-        ready_at=ready_at,
-        departure_at=departure_time,
-        arrival_at=arrival,
-        price_lines=(price,),
-    ), None
+    return choices[0].model_copy(update={"alternative": choices[1] if len(choices) > 1 else None}), None

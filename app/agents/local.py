@@ -29,6 +29,7 @@ def local(
     *,
     weather_mode: str = "fixture",
     client: ModelClient | None = None,
+    model_timeout: float = 5.0,
 ) -> tuple[LocalPlan, ...]:
     """Build local plans for flight and hotel combinations."""
 
@@ -44,6 +45,10 @@ def local(
     if weather_mode not in {"fixture", "live"}:
         raise ValueError("Unsupported weather mode")
 
+    from app.workflow import MAX_OFFERS_PER_TYPE, MAX_CANDIDATES
+    if (max(len(search_result.flights), len(search_result.hotels)) > MAX_OFFERS_PER_TYPE
+            or len(search_result.flights) * len(search_result.hotels) > MAX_CANDIDATES):
+        raise ValueError("Search exceeds shared candidate limits")
     city_id = request.destination_city_id
 
     destination = load_catalog(city_id, "destinations")
@@ -104,12 +109,17 @@ def local(
 
     for flight in search_result.flights:
 
+        if (flight.outbound[-1].destination_iata != request.destination_iata
+                or flight.inbound[0].origin_iata != request.destination_iata):
+            raise ValueError("Flight airport mismatch")
         arrival = flight.outbound[-1].arrival_at
         departure = flight.inbound[0].departure_at
 
         for hotel in search_result.hotels:
 
             reasons = []
+            options = {}
+            estimate = None
             activities = ()
             dining_options = ()
 
@@ -135,11 +145,13 @@ def local(
             if outbound_error:
                 reasons.append(outbound_error)
 
+            if inbound and outbound and inbound.arrival_at >= outbound.ready_at:
+                reasons.append("no_stay_window")
             if inbound and outbound and not reasons:
 
                 first_day = (
                     inbound.arrival_at.astimezone(tz).date()
-                    + timedelta(days=1)
+                    + timedelta(days=int(inbound.arrival_at.astimezone(tz).hour >= 10))
                 )
 
                 activity_start = datetime.combine(
@@ -181,7 +193,7 @@ def local(
                             )
 
                         if client is not None:
-                            options_cache[key] = rank_options(options_cache[key], client)
+                            options_cache[key] = rank_options(options_cache[key], client, model_timeout)
 
                     options = options_cache[key]
 
@@ -195,7 +207,33 @@ def local(
                         for item in options["restaurants"]
                     )
 
+                    if activities and dining_options:
+                        estimate = sum(options[group][0]["total_price_minor"]
+                                       for group in ("activities", "restaurants"))
+
+            evidence = {
+                "forecast_source": forecast.source,
+                "forecast_retrieved_at": forecast.retrieved_at.isoformat(),
+                "missing_dates": [d.isoformat() for d in forecast.missing_dates],
+                "weather_reason": forecast.reason,
+                "transfer_source": load_catalog(city_id, "transfers")["catalog_reference"],
+                "inbound_failure": inbound_error,
+                "outbound_failure": outbound_error,
+                "public_only": request.transport_preference == "public_only",
+                "options": options,
+            }
+            if options:
+                evidence["activity_hours"] = [
+                    h.model_dump(mode="json") for h in forecast.hourly
+                    if activity_start <= h.timestamp < activity_start + timedelta(
+                        minutes=max((a["duration_minutes"] for a in options["activities"]), default=0)
+                    )
+                ]
             plan = LocalPlan(
+                local_evidence=evidence,
+                estimated_extras_minor=estimate,
+                budget_allowance_minor=request.food_activity_allowance_minor,
+                ranking_status=options.get("ranking_status", "not_requested"),
                 request_id=request.request_id,
                 revision=request.revision,
                 flight_id=flight.flight_id,

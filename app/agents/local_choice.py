@@ -21,10 +21,10 @@ class Choice(BaseModel):
     restaurant_id: str
 
 
-def rank_options(options: dict, client: ModelClient) -> dict:
+def rank_options(options: dict, client: ModelClient, timeout: float = 5.0) -> dict:
     activities, meals = options["activities"], options["restaurants"]
     if not activities or not meals or any(a["conditional"] for a in activities):
-        return options
+        return dict(options, ranking_status="insufficient_evidence")
 
     def evidence(item, key):
         return {k: item[k] for k in (
@@ -41,12 +41,12 @@ def rank_options(options: dict, client: ModelClient) -> dict:
     with observe("local.rank") as span:
         try:
             choice = client.complete(
-                SYSTEM_PROMPT, json.dumps(context), Choice, timeout=5.0,
+                SYSTEM_PROMPT, json.dumps(context), Choice, timeout=timeout,
                 span_name="model.local.rank",
             )
         except ModelError:
             span.set_attribute("local.outcome", "model_fallback")
-            return options
+            return dict(options, ranking_status="model_fallback")
 
         valid_activities = {a["activity_id"] for a in activities if a["weather_match"]}
         if not valid_activities:
@@ -54,10 +54,10 @@ def rank_options(options: dict, client: ModelClient) -> dict:
         if (choice.activity_id not in valid_activities or
                 choice.restaurant_id not in {r["restaurant_id"] for r in meals}):
             span.set_attribute("local.outcome", "invalid_choice")
-            return options
+            return dict(options, ranking_status="invalid_choice")
         span.set_attribute("local.outcome", "ranked")
         return {
-            **options,
+            **options, "ranking_status": "ranked",
             "activities": sorted(activities, key=lambda a: a["activity_id"] != choice.activity_id),
             "restaurants": sorted(meals, key=lambda r: r["restaurant_id"] != choice.restaurant_id),
         }

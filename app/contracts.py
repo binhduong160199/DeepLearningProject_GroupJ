@@ -122,6 +122,11 @@ class SearchResult(Handoff):
 
 
 class TransferPlan(Contract):
+    direction: Literal["inbound", "outbound"] | None = None
+    from_area: Text | None = None
+    to_area: Text | None = None
+    alternative: "TransferPlan | None" = None
+    fallback_reason: Text | None = None
     mode: Text
     ready_at: AwareDatetime
     departure_at: AwareDatetime
@@ -130,6 +135,10 @@ class TransferPlan(Contract):
 
 
 class LocalPlan(Handoff):
+    local_evidence: dict = Field(default_factory=dict)
+    estimated_extras_minor: Money | None = None
+    budget_allowance_minor: Money | None = None
+    ranking_status: Text = "not_requested"
     flight_id: Text
     hotel_id: Text
     inbound: TransferPlan | None = None
