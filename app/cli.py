@@ -18,6 +18,7 @@ from app.contracts import PreferenceProfile, TripDraft, TripRequest
 from app.memory.preferences import MemoryPreferences, PostgresPreferences
 from app.memory.sessions import SessionStore, StaleSession
 from app.model_client import ModelClient, ModelError
+from app.observability import configure_tracing
 from app.providers.duffel import DuffelFlightProvider
 from app.providers.fixture_flights import FixtureFlightProvider
 from app.service import TravelAssistant, Workflow
@@ -124,6 +125,7 @@ def main():
     parser.add_argument("--user", default="demo-user", help="Local demo identity")
     args = parser.parse_args()
     load_dotenv()
+    configure_tracing()
 
     if args.mode == "search-demo":
         try:

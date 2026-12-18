@@ -64,7 +64,7 @@ class TripRequest(TripDraft):
 
 
 class SourceRef(Contract):
-    kind: Literal["fixture", "catalog", "sandbox", "live"]
+    kind: Literal["fixture", "catalog", "sandbox", "live", "request"]
     reference: Text
     retrieved_at: AwareDatetime
     expires_at: AwareDatetime | None = None
@@ -72,7 +72,9 @@ class SourceRef(Contract):
 
 class PriceLine(Contract):
     line_id: Text
-    category: Literal["flight", "baggage", "hotel", "hotel_fee", "inbound", "outbound"]
+    category: Literal[
+        "flight", "baggage", "hotel", "hotel_fee", "inbound", "outbound", "allowance"
+    ]
     amount_minor: Money | None
     source: SourceRef
     unknown_reason: Text | None = None
@@ -127,6 +129,13 @@ class TransferPlan(Contract):
     departure_at: AwareDatetime
     arrival_at: AwareDatetime
     price_lines: tuple[PriceLine, ...]
+    origin_iata: Airport | None = None
+    destination_iata: Airport | None = None
+
+
+class VerifiedTiming(Contract):
+    label: Text
+    at: AwareDatetime
 
 
 class LocalPlan(Handoff):
@@ -147,6 +156,10 @@ class CandidateVerdict(Contract):
     known_subtotal_minor: Money
     total_minor: Money | None
     reason_codes: tuple[Text, ...] = ()
+    price_lines: tuple[PriceLine, ...] = ()
+    evidence: tuple[SourceRef, ...] = ()
+    verified_times: tuple[VerifiedTiming, ...] = ()
+    repair_hint: Repair | None = None
 
 
 class ValidationResult(Handoff):

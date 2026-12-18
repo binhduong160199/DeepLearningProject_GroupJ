@@ -1,6 +1,6 @@
 # Travel & Flight Logistics Agent — Group J
 
-This project combines flight and hotel offers, local transport, weather, and travel preferences into an itinerary. Member 1 delivered the Coordinator, runtime integration, shared data contracts, and memory. Member 2 delivered the Flight & Hotel Search Agent, strict Responses API flight tool, fixture and Duffel test-mode flight providers, and destination hotel catalogs. Local Logistics and Validation currently use sample fixture adapters.
+This project combines flight and hotel offers, local transport, weather, and travel preferences into an itinerary. Member 1 delivered the Coordinator, runtime integration, shared data contracts, and memory. Member 2 delivered the Flight & Hotel Search Agent, strict Responses API flight tool, fixture and Duffel test-mode flight providers, and destination hotel catalogs. Member 4 delivered deterministic itinerary validation, trace export configuration, and fixture evaluation. Local Logistics continues to use a sample fixture adapter.
 
 ## 1. Delivered components
 
@@ -21,6 +21,13 @@ This project combines flight and hotel offers, local transport, weather, and tra
 - **Hotel catalog & filtering** (`app/tools/hotels.py`, `data/hotels/`) seeds five fictional hotels each for Lisbon and Madrid with full-stay date coverage, `per_stay` / `per_night` / `per_traveler` fee bases, unknown mandatory fee visibility, room-capacity and amenity filtering, `late_check_in` repair support, and destination-timezone check-in cutoffs (including explicit next-calendar-date resolution for after-midnight cutoffs).
 - **Shortlisting & pricing transparency** separates fare and mandatory baggage lines, multiplies per-traveler charges by covered travelers once, surfaces unknown required fees as `None` with `unknown_reason`, caps results at three flights and three hotels, and preserves an earlier arrival option when available.
 
+### Member 4 — Validation, tracing, and evaluation
+
+- **Itinerary validator** checks handoff revisions and candidate IDs, EUR pricing, whole-party totals, required price lines, duplicate line IDs, quote expiry, trip dates, room capacity, transfer timing, check-in cutoffs, and return-airport targets. It reports partial subtotals for unknown fees and ranks only complete candidates that meet hard constraints.
+- **Evidence-backed verdicts** include price lines, source references, verified timestamps, stable reason codes, and repair hints. The chat clarifies that a verified itinerary is not a reservation.
+- **OpenTelemetry tracing** configures OTLP/HTTP export to Langfuse from environment variables, records safe component/outcome/duration attributes, and maps model usage tokens when providers supply them. Tests use an in-memory exporter; prompts and personal details are excluded from span attributes.
+- **Fixture evaluation** supplies 30 fixed-clock cases and compares a one-pass path with the four-stage workflow using the same deterministic adapters and validator. This measures fixture behavior and local latency only—not live model quality; fixture token counts remain unknown.
+
 ## 2. Install and run
 
 From PowerShell in the cloned repository with [uv](https://docs.astral.sh/uv/guides/install-python/) available:
@@ -31,11 +38,17 @@ uv pip install --python .venv/Scripts/python.exe -r requirements.txt
 .\.venv\Scripts\python.exe -m app.cli --mode fixture
 .\.venv\Scripts\python.exe -m app.cli --mode search-demo
 .\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m evals.run --mode fixture
+.\.venv\Scripts\python.exe -m evals.score
 ```
 
 If the repository already has a working `.venv`, start with `uv pip install`. The standalone `python` command is unnecessary. The development environment and local `.env` are Git-ignored.
 
 **Expected fixture demo (`--mode fixture`).** Two adults travel London–Lisbon from March 10 to March 13, 2027 on sample data. Candidate A costs €770 with baggage, hotel and the required transfers. The €750 budget rules it out. The graph retries with `earlier_arrival` and recommends B at €680. A follow-up changes the active budget to €700. A fresh session recalls the saved vegetarian preference. The sample supports that route, date range and party size. Supply your own adapters and route configuration to cover more trips.
+
+**Validation and tracing.** A verified itinerary is not a reservation. The CLI reports a verified itinerary and structured evidence; booking is not implemented. To enable Langfuse export, set the two Langfuse keys in `.env`, then run the CLI or chat normally. The standard OTLP/HTTP endpoint and Basic authorization header are derived by `app.observability.configure_tracing`; tests use an in-memory exporter.
+
+**Fixture evaluation.** `python -m evals.run --mode fixture` reads `evals/cases.jsonl` and writes `evals/results_fixture.csv`. It records the 30-case single-agent and four-stage runs, fixed clocks, variant outcomes, latency, unknown-price handling, and explicit limits (six stage calls, one repair, 45 seconds). `python -m evals.score` reports task success, hard-constraint violations, unknown handling, median/p95 latency, sample count, and missing model-token usage. Since fixture mode does not call a model, token counts are intentionally blank.
 
 **Expected search demo (`--mode search-demo`).** Prints the strict `search_flights` tool schema and runs `run_search` on the London–Lisbon trip, comparing offer `B` (€340 fare + €0 included carry-on = €340) against offer `A` (€300 fare + €80 party carry-on = €380) and offer `C` (€280 fare + unknown carry-on fee), alongside shortlisted Lisbon catalog hotels (`H1` €300, `H2` €320 with next-day 01:30 cutoff, `H4` €390). To smoke-test Duffel sandbox mode instead of fixtures, set `DUFFEL_ACCESS_TOKEN` in `.env` and run `.\.venv\Scripts\python.exe -m app.cli --mode search-demo --search-provider duffel`.
 
@@ -83,12 +96,13 @@ Try these messages in order:
 | Member 1 | `TravelAssistant.handle_turn`, `plan_trip`, `build_workflow` | `app/contracts.py`, `app/workflow.py`, `app/service.py` |
 | Member 2 | `run_search(request, repair_hint) -> SearchResult` (`app/agents/search.py`) | `app/tools/flights.py`, `app/tools/hotels.py`, `tests/fixtures/flights/`, `data/hotels/` |
 | Member 3 | `local(request, search_result) -> tuple[LocalPlan, ...]` | `SearchResult`, `LocalPlan`, `TransferPlan`, `data/hotels/*.json`, and sample `local` in `app/fixtures.py` |
-| Member 4 | `validate(request, search_result, plans) -> ValidationResult` | `CandidateVerdict`, `ValidationResult`, `PriceLine.unknown_reason`, sample `validate`, and `app/telemetry.py` |
+| Member 4 | `validate(request, search_result, plans) -> ValidationResult` | `app/agents/validator.py`, `app/tools/validate_itinerary.py`, `app/observability.py`, and `app/telemetry.py` |
 
 Import shared types from `app.contracts`. Implement each teammate’s own agent prompt, tools, adapters, and tests in their module. Use `build_workflow(your_search, your_local, your_validate).invoke` at the application entry point to inject the implementations. Keep the fixture path available for offline integration tests.
 
 - **For Member 3:** Supported destinations are `lisbon` (`LIS`, hotel areas `center`, `baixa`, `alfama`, `parque_das_nacoes`) and `madrid` (`MAD`, hotel areas `center`, `sol`, `retiro`, `chamartin`). Flight arrival/departure timestamps and hotel `latest_check_in_at` cutoffs are offset-aware (after-midnight cutoffs resolve explicitly to `check_in_date + 1 day`).
 - **For Member 4:** Flight and hotel offers include `SourceRef` provenance (`fixture`, `catalog`, `sandbox`), `expires_at` on flight quotes, separate `flight`/`baggage`/`hotel`/`hotel_fee` price lines, and explicit unknown-fee examples (`C` in flights, `H5`/`M5` in hotels) with `amount_minor=None` and `unknown_reason`.
+- For the validator’s airport-target check, `TransferPlan.origin_iata` and `destination_iata` identify the airport boundary when applicable. Local Logistics should populate the arrival-side origin and return-side destination.
 
 ### Contract rules
 
@@ -102,7 +116,7 @@ Import shared types from `app.contracts`. Implement each teammate’s own agent 
 
 ### Where to add tracing
 
-Wrap tool calls in `with observe("tool.your_tool"):` using `app.telemetry.observe`. The runtime starts `trip.request` plus agent spans and emits a repair span if needed. The Coordinator’s model span adds `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` when the provider supplies them. The wrapper records error type without raw provider error text. Member 4 should install the OpenTelemetry SDK/exporter and configure it before running the app or benchmark. Keep prompts, credentials, personal details, and raw provider payloads out of trace attributes.
+Wrap tool calls in `with observe("tool.your_tool"):` using `app.telemetry.observe`. The runtime starts `trip.request` plus agent spans and emits a repair span if needed. Model spans map provider usage to `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` when supplied. The wrapper records component name, error type, and duration without raw provider error text. Configure the SDK/exporter via `app.observability.configure_tracing`; tests use an in-memory exporter. Keep prompts, credentials, personal details, and raw provider payloads out of trace attributes.
 
 ## 6. Run acceptance checks
 
@@ -145,8 +159,11 @@ app/
   agents/coordinator.py        Validated draft updates and clarification
   agents/intake.py             Coordinator system prompt and structured intake
   agents/search.py             Search Agent, Responses API tool loop, and run_search
+  agents/validator.py          Structured evidence-backed Validator entry point
   tools/flights.py             Strict FLIGHT_TOOL schema, validation, and flight shortlisting
   tools/hotels.py              Hotel catalog loader, fee normalization, and filtering
+  tools/validate_itinerary.py  Whole-party cost, timing, coverage, and ranking checks
+  observability.py             OTLP/HTTP and Langfuse trace exporter configuration
   providers/fixture_flights.py Offline fixture flight provider with fixed clock
   providers/duffel.py          Duffel test-mode offer-request provider and normalizer
   contracts.py                 Shared handoff models
@@ -160,6 +177,8 @@ data/
   hotels/                      Seeded Lisbon and Madrid hotel catalogs
 migrations/                    Postgres schema
 tests/
+  test_validation.py          Member 4 feasibility and evidence tests
+  test_tracing.py              Member 4 in-memory trace/export tests
   fixtures/flights/            Flight route, edge-case, and Duffel response fixtures
   integration/                 Strict Responses API tool-call integration tests
   test_member1.py              Member 1 coordinator and workflow tests
@@ -167,6 +186,11 @@ tests/
   test_postgres.py             Member 1 Postgres preference persistence tests
   test_flights.py              Member 2 flight normalization, Duffel, and workflow tests
   test_hotels.py               Member 2 hotel catalog, fee, and check-in cutoff tests
+evals/
+  cases.jsonl                  Fixed-clock 30-case evaluation inputs
+  run.py                       Single-agent vs four-stage fixture runner
+  score.py                     Evaluation CSV metrics
+  results_fixture.csv          Measured fixture run
 ```
 
 [LangGraph Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api) · [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling) · [Duffel offer requests](https://duffel.com/docs/api/offer-requests/create-offer-request) · [LiteLLM JSON mode](https://docs.litellm.ai/docs/completion/json_mode) · [OpenTelemetry Python instrumentation](https://opentelemetry.io/docs/languages/python/instrumentation/)
