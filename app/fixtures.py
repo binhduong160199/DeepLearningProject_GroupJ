@@ -3,10 +3,10 @@
 from datetime import datetime, time, timezone
 
 from app.contracts import (
-    CandidateVerdict, FlightOffer, FlightSegment, HotelOffer, LocalPlan,
-    PriceLine, Repair, SearchResult, SourceRef, TransferPlan, TripRequest,
-    ValidationResult,
+    FlightOffer, FlightSegment, HotelOffer, LocalPlan, PriceLine, Repair,
+    SearchResult, SourceRef, TransferPlan, TripRequest, ValidationResult,
 )
+from app.agents.validator import validate as validate_agent
 
 DESTINATIONS = {"lisbon": {"LIS"}}
 ORIGINS = {"LHR"}
@@ -80,12 +80,14 @@ def local(request: TripRequest, result: SearchResult) -> tuple[LocalPlan, ...]:
         ready_at=ready, departure_at=ready.replace(minute=35),
         arrival_at=ready.replace(hour=ready.hour + 1, minute=0),
         price_lines=(price("inbound", 2000 if earlier else 7000),),
+        origin_iata=request.destination_iata,
     )
     return_day = flight.inbound[0].departure_at
     outbound = TransferPlan(
         mode="rail", ready_at=return_day.replace(hour=12),
         departure_at=return_day.replace(hour=12, minute=30),
         arrival_at=return_day.replace(hour=13), price_lines=(price("outbound", 2000),),
+        destination_iata=request.origin_iata,
     )
     return (LocalPlan(**tags(request), flight_id=flight.flight_id, hotel_id=hotel.hotel_id,
                       inbound=inbound, outbound=outbound),)
@@ -94,27 +96,5 @@ def local(request: TripRequest, result: SearchResult) -> tuple[LocalPlan, ...]:
 def validate(
     request: TripRequest, result: SearchResult, plans: tuple[LocalPlan, ...]
 ) -> ValidationResult:
-    """Fixture verdicts demonstrate the coordinator's repair, not the team validator."""
-    if not plans:
-        return ValidationResult(**tags(request))
-    plan = plans[0]
-    pair = (plan.flight_id, plan.hotel_id)
-    if plan.inbound is None:
-        return ValidationResult(
-            **tags(request), repair_hint="earlier_arrival",
-            verdicts=(CandidateVerdict(flight_id=pair[0], hotel_id=pair[1], status="incomplete",
-                                       known_subtotal_minor=0, total_minor=None,
-                                       reason_codes=plan.reason_codes),),
-        )
-    lines = (*result.flights[0].price_lines, *result.hotels[0].price_lines,
-             *plan.inbound.price_lines, *plan.outbound.price_lines)
-    total = sum(line.amount_minor for line in lines) + (request.food_activity_allowance_minor or 0)
-    fits = total <= request.max_total_minor
-    return ValidationResult(
-        **tags(request), recommended=pair if fits else None,
-        repair_hint="earlier_arrival" if pair[0] == "A" and not fits else None,
-        verdicts=(CandidateVerdict(flight_id=pair[0], hotel_id=pair[1],
-                                   status="verified" if fits else "infeasible",
-                                   known_subtotal_minor=total, total_minor=total,
-                                   reason_codes=() if fits else ("over_budget",)),),
-    )
+    """Run the production validator against the fixture search and logistics adapters."""
+    return validate_agent(request, result, plans)

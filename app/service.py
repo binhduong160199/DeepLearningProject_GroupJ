@@ -115,7 +115,7 @@ class TravelAssistant:
             result = state["result"]
             span.set_attribute("travel.workflow.repairs", state.get("repairs", 0))
             if result.recommended:
-                reply = "A feasible itinerary is available."
+                reply = "A feasible itinerary has been verified; this is not a reservation."
             elif result.verdicts:
                 reply = "The available candidates did not meet the trip requirements."
             else:

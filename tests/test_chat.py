@@ -61,7 +61,9 @@ def test_model_chat_follow_up_and_profile_isolation(assistant):
     revised = app.handle_turn("alice", "one", "Make it 700 euros.")
     assert revised.itinerary.revision == first.itinerary.revision + 1
     assert revised.itinerary.request_id == first.itinerary.request_id
-    assert calls[1]["recent_turns"][0]["assistant"] == "A feasible itinerary is available."
+    assert calls[1]["recent_turns"][0]["assistant"] == (
+        "A feasible itinerary has been verified; this is not a reservation."
+    )
     assert calls[1]["draft"]["max_total_minor"] == 75000
     assert app.handle_turn("alice", "one", "/remember vegetarian meals").preference_saved
     assert calls[2]["mode"] == "remember"

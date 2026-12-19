@@ -1,0 +1,1 @@
+"""Fixture benchmark package."""
