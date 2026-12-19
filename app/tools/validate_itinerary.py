@@ -21,7 +21,7 @@ from app.contracts import (
 from app.telemetry import observe
 
 PriceAmounts: TypeAlias = list[int | None]
-PUBLIC_MODES = frozenset({"bus", "metro", "rail", "tram", "walking", "public_transport"})
+PUBLIC_MODES = frozenset({"bus", "airport_bus", "metro", "rail", "tram", "walking", "public_transport"})
 APPROVED_MODES = PUBLIC_MODES | frozenset({"rideshare", "shuttle", "taxi"})
 
 
@@ -96,7 +96,7 @@ def _timings(
     if outbound is None:
         _append_reason(reasons, "missing_source_data")
     else:
-        if outbound.destination_iata != request.origin_iata:
+        if outbound.destination_iata != request.destination_iata:
             _append_reason(reasons, "missing_source_data")
         if return_flight_departure is not None:
             if outbound.ready_at > outbound.departure_at:
