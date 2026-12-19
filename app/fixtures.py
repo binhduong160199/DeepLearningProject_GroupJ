@@ -87,7 +87,7 @@ def local(request: TripRequest, result: SearchResult) -> tuple[LocalPlan, ...]:
         mode="rail", ready_at=return_day.replace(hour=12),
         departure_at=return_day.replace(hour=12, minute=30),
         arrival_at=return_day.replace(hour=13), price_lines=(price("outbound", 2000),),
-        destination_iata=request.origin_iata,
+        destination_iata=request.destination_iata,
     )
     return (LocalPlan(**tags(request), flight_id=flight.flight_id, hotel_id=hotel.hotel_id,
                       inbound=inbound, outbound=outbound),)

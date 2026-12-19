@@ -14,6 +14,7 @@ from app.contracts import (
     Repair,
     SearchResult,
     SourceRef,
+    TransferPlan,
     TripRequest,
     ValidationResult,
     VerifiedTiming,
@@ -21,7 +22,9 @@ from app.contracts import (
 from app.telemetry import observe
 
 PriceAmounts: TypeAlias = list[int | None]
-PUBLIC_MODES = frozenset({"bus", "metro", "rail", "tram", "walking", "public_transport"})
+PUBLIC_MODES = frozenset(
+    {"airport_bus", "bus", "metro", "rail", "tram", "walking", "public_transport"}
+)
 APPROVED_MODES = PUBLIC_MODES | frozenset({"rideshare", "shuttle", "taxi"})
 
 
@@ -55,6 +58,14 @@ def _deduplicate_lines(
     return tuple(unique.values())
 
 
+def _airport_endpoint(transfer: TransferPlan, direction: str) -> str | None:
+    if transfer.direction is not None and transfer.direction != direction:
+        return None
+    if direction == "inbound":
+        return transfer.origin_iata or transfer.from_area
+    return transfer.destination_iata or transfer.to_area
+
+
 def _timings(
     request: TripRequest,
     flight: FlightOffer | None,
@@ -70,7 +81,7 @@ def _timings(
     if inbound is None:
         _append_reason(reasons, "missing_source_data")
     else:
-        if inbound.origin_iata != request.destination_iata:
+        if _airport_endpoint(inbound, "inbound") != request.destination_iata:
             _append_reason(reasons, "missing_source_data")
         if inbound_flight_arrival is not None:
             if inbound.ready_at < inbound_flight_arrival or inbound.departure_at < inbound.ready_at:
@@ -96,7 +107,7 @@ def _timings(
     if outbound is None:
         _append_reason(reasons, "missing_source_data")
     else:
-        if outbound.destination_iata != request.origin_iata:
+        if _airport_endpoint(outbound, "outbound") != request.destination_iata:
             _append_reason(reasons, "missing_source_data")
         if return_flight_departure is not None:
             if outbound.ready_at > outbound.departure_at:

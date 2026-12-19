@@ -307,10 +307,10 @@ def _build_plans(
                         source=source,
                     ),
                 ),
-                destination_iata=request.origin_iata,
+                destination_iata=request.destination_iata,
             )
             if case["scenario"] == "wrong_return_airport":
-                outbound = outbound.model_copy(update={"destination_iata": "LGW"})
+                outbound = outbound.model_copy(update={"destination_iata": request.origin_iata})
             plans.append(
                 LocalPlan(
                     request_id=request.request_id,
