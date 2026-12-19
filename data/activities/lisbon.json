@@ -1,0 +1,80 @@
+{
+  "destination_city_id": "lisbon",
+  "currency": "EUR",
+  "source": "fixture",
+  "catalog_reference": "activities:lisbon:v1",
+  "activities": [
+    {
+      "activity_id": "LIS-A01",
+      "name": "Lisbon History Museum",
+      "area": "center",
+      "type": "indoor",
+      "opening_time": "09:00",
+      "closing_time": "18:00",
+      "duration_minutes": 120,
+      "price_per_person_minor": 1500,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "activity_id": "LIS-A02",
+      "name": "Baixa Walking Tour",
+      "area": "baixa",
+      "type": "outdoor",
+      "opening_time": "09:00",
+      "closing_time": "19:00",
+      "duration_minutes": 90,
+      "price_per_person_minor": 0,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "activity_id": "LIS-A03",
+      "name": "Alfama Viewpoint",
+      "area": "alfama",
+      "type": "outdoor",
+      "opening_time": "08:00",
+      "closing_time": "20:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 0,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "activity_id": "LIS-A04",
+      "name": "Ocean Discovery Center",
+      "area": "parque_das_nacoes",
+      "type": "indoor",
+      "opening_time": "10:00",
+      "closing_time": "19:00",
+      "duration_minutes": 120,
+      "price_per_person_minor": 2500,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "activity_id": "LIS-A05",
+      "name": "Modern Art Gallery",
+      "area": "baixa",
+      "type": "indoor",
+      "opening_time": "10:00",
+      "closing_time": "18:00",
+      "duration_minutes": 90,
+      "price_per_person_minor": 1200,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "activity_id": "LIS-A06",
+      "name": "Riverside Park",
+      "area": "center",
+      "type": "outdoor",
+      "opening_time": "07:00",
+      "closing_time": "21:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 0,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    }
+  ]
+}

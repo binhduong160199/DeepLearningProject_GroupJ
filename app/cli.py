@@ -120,6 +120,8 @@ def run_search_demo(provider_mode: str):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["fixture", "chat", "search-demo"], default="fixture")
+    parser.add_argument("--integrated", action="store_true",
+                        help="Use real Search and Local code with offline flight and weather fixtures")
     parser.add_argument("--store", choices=["memory", "postgres"], default="memory")
     parser.add_argument("--search-provider", choices=["fixture", "duffel"], default="fixture")
     parser.add_argument("--user", default="demo-user", help="Local demo identity")
@@ -141,8 +143,19 @@ def main():
         preferences = PostgresPreferences(database_url)
     else:
         preferences = MemoryPreferences()
-    coordinator = Coordinator(SessionStore(), preferences, fixtures.DESTINATIONS, fixtures.ORIGINS)
-    flow = build_workflow(fixtures.search, fixtures.local, fixtures.validate).invoke
+    if args.integrated:
+        from app.local_demo import DESTINATIONS, integrated_graph
+        from app.local_validation import team_validator
+        if args.search_provider != "fixture":
+            parser.error("--integrated requires fixture flights")
+        validator = team_validator()
+        print("Validator:", "team" if validator else "offline cross-check")
+        destinations = DESTINATIONS
+        flow = integrated_graph(validator=validator).invoke
+    else:
+        destinations = fixtures.DESTINATIONS
+        flow = build_workflow(fixtures.search, fixtures.local, fixtures.validate).invoke
+    coordinator = Coordinator(SessionStore(), preferences, destinations, fixtures.ORIGINS)
 
     try:
         if args.mode == "fixture":
@@ -160,6 +173,8 @@ def main():
                     http, base_url=base_url, api_key=key, model=model_name,
                     json_mode=os.getenv("MODEL_JSON_MODE", "1") != "0",
                 )
+                if args.integrated:
+                    flow = integrated_graph(client, validator).invoke
                 run_chat(TravelAssistant(coordinator, ModelIntake(client), flow), args.user)
     except psycopg.Error as error:
         raise SystemExit(f"Database operation failed ({type(error).__name__}). Check setup.") from None

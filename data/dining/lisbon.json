@@ -1,0 +1,96 @@
+{
+  "destination_city_id": "lisbon",
+  "currency": "EUR",
+  "source": "fixture",
+  "catalog_reference": "dining:lisbon:v1",
+  "restaurants": [
+    {
+      "restaurant_id": "LIS-R01",
+      "name": "Green Lisbon",
+      "area": "center",
+      "opening_time": "11:00",
+      "closing_time": "23:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 1800,
+      "dietary_tags": [
+        "vegetarian",
+        "vegan"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "restaurant_id": "LIS-R02",
+      "name": "Baixa Kitchen",
+      "area": "baixa",
+      "opening_time": "12:00",
+      "closing_time": "22:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 2000,
+      "dietary_tags": [
+        "vegetarian",
+        "gluten_free"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "restaurant_id": "LIS-R03",
+      "name": "Alfama Traditional",
+      "area": "alfama",
+      "opening_time": "12:00",
+      "closing_time": "23:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 2500,
+      "dietary_tags": null,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "restaurant_id": "LIS-R04",
+      "name": "Healthy Corner",
+      "area": "center",
+      "opening_time": "08:00",
+      "closing_time": "16:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 1500,
+      "dietary_tags": [
+        "vegetarian",
+        "vegan",
+        "low_carb"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "restaurant_id": "LIS-R05",
+      "name": "Atlantic Grill",
+      "area": "parque_das_nacoes",
+      "opening_time": "12:00",
+      "closing_time": "23:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 2800,
+      "dietary_tags": [
+        "low_carb",
+        "gluten_free"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    },
+    {
+      "restaurant_id": "LIS-R06",
+      "name": "Lisbon Garden",
+      "area": "center",
+      "opening_time": "17:00",
+      "closing_time": "23:00",
+      "duration_minutes": 60,
+      "price_per_person_minor": 2200,
+      "dietary_tags": [
+        "vegetarian",
+        "low_carb"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-13"
+    }
+  ]
+}

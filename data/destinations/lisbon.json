@@ -1,0 +1,26 @@
+{
+  "destination_city_id": "lisbon",
+  "city_name": "Lisbon",
+  "country": "Portugal",
+  "country_code": "PT",
+  "timezone": "Europe/Lisbon",
+  "currency": "EUR",
+  "coordinates": {
+    "latitude": 38.7223,
+    "longitude": -9.1393
+  },
+  "airport_codes": ["LIS"],
+  "hotel_areas": [
+    "center",
+    "baixa",
+    "alfama",
+    "parque_das_nacoes"
+  ],
+  "arrival_buffer_minutes": 45,
+  "departure_buffer_minutes": 120,
+  "catalogs": {
+    "transfers": "data/transfers/lisbon.json",
+    "activities": "data/activities/lisbon.json",
+    "dining": "data/dining/lisbon.json"
+  }
+}

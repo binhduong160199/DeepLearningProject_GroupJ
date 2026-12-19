@@ -1,0 +1,37 @@
+{
+  "destination_city_id": "lisbon",
+  "airport_code": "LIS",
+  "timezone": "Europe/Lisbon",
+  "currency": "EUR",
+  "source": "fixture",
+  "catalog_reference": "transfers:lisbon:v1",
+  "inbound": {
+    "service_dates": ["2027-03-10", "2027-03-25"],
+    "mode": "metro",
+    "departures": ["18:30", "19:15", "19:45", "20:15", "20:45", "21:35", "22:10"],
+    "duration_minutes": 30,
+    "price_per_person_minor": 1000
+  },
+  "outbound": {
+    "service_dates": ["2027-03-13", "2027-03-28"],
+    "mode": "metro",
+    "departures": ["08:00", "09:00", "10:00", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30"],
+    "duration_minutes": 30,
+    "terminal_walk_minutes": 10,
+    "price_per_person_minor": 1000
+  },
+  "hotel_walk_minutes": {
+    "center": 10,
+    "baixa": 15,
+    "alfama": 20,
+    "parque_das_nacoes": 5
+  },
+  "fallback": {
+    "mode": "taxi",
+    "available": true,
+    "wait_minutes": 10,
+    "duration_minutes": 30,
+    "price_per_party_minor": 7000,
+    "max_passengers": 4
+  }
+}
