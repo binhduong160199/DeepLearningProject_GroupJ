@@ -60,7 +60,7 @@ def configure_tracing(
             base_url = env.get("LANGFUSE_BASE_URL", "https://cloud.langfuse.com")
             endpoint = _langfuse_endpoint(base_url)
             encoded = base64.b64encode(f"{public_key}:{secret_key}".encode()).decode("ascii")
-            headers = f"Authorization=Basic {encoded}"
+            headers = f"Authorization=Basic {encoded},x-langfuse-ingestion-version=4"
     if not endpoint:
         return None
 

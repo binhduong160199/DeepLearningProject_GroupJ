@@ -1,6 +1,8 @@
 """Integrated fixture workflow. External models require an explicit CLI flag."""
-from functools import partial
+import json
 import os
+from functools import partial
+from pathlib import Path
 
 import httpx
 from dotenv import load_dotenv
@@ -8,32 +10,47 @@ from dotenv import load_dotenv
 from app import fixtures
 from app.agents.coordinator import Coordinator
 from app.agents.local import local
-from app.agents.search import run_search
+from app.agents.search import run_search, run_structured_search
 from app.contracts import TripDraft
 from app.local_validation import team_validator, validate_fixtures
 from app.memory.preferences import MemoryPreferences
 from app.memory.sessions import SessionStore
-from app.model_client import ModelClient
+from app.model_client import ModelClient, ModelError
+from app.observability import configure_tracing
 from app.providers.fixture_flights import FixtureFlightProvider
 from app.telemetry import observe
 from app.workflow import build_workflow
 
-DESTINATIONS = {"lisbon": {"LIS"}, "madrid": {"MAD"}}
+DEMO_TRIPS_PATH = Path(__file__).resolve().parents[1] / "data" / "demo_trips.json"
+DEMO_TRIPS = {
+    trip["city_id"]: trip for trip in json.loads(DEMO_TRIPS_PATH.read_text(encoding="utf-8"))
+}
+DESTINATIONS = {city: {trip["airport"]} for city, trip in DEMO_TRIPS.items()}
 
 
-def integrated_graph(client=None, validator=None, timeout=5.0):
+def integrated_graph(client=None, validator=None, timeout=15.0):
+    provider = FixtureFlightProvider()
+    search = (
+        partial(run_structured_search, client=client, timeout=timeout, flight_provider=provider)
+        if client is not None
+        else partial(run_search, flight_provider=provider)
+    )
     return build_workflow(
-        partial(run_search, flight_provider=FixtureFlightProvider()),
+        search,
         partial(local, client=client, model_timeout=timeout),
         validator or team_validator() or validate_fixtures,
     )
 
 
 def demo(client=None, *, city="lisbon", validator=None, timeout=5.0):
-    fields = fixtures.DEMO_REQUEST | {"dietary_preferences": ("vegetarian",)}
-    if city == "madrid":
-        fields.update(destination_city_id=city, destination_iata="MAD",
-                      outbound_date="2027-04-14", return_date="2027-04-17")
+    scenario = DEMO_TRIPS[city]
+    fields = fixtures.DEMO_REQUEST | {
+        "destination_city_id": city,
+        "destination_iata": scenario["airport"],
+        "outbound_date": scenario["outbound"],
+        "return_date": scenario["returning"],
+        "dietary_preferences": ("vegetarian",),
+    }
     coordinator = Coordinator(SessionStore(), MemoryPreferences(), DESTINATIONS, fixtures.ORIGINS)
     with observe("trip.request"):
         with observe("agent.coordinator"):
@@ -46,14 +63,16 @@ def demo(client=None, *, city="lisbon", validator=None, timeout=5.0):
 
 
 def run(city="lisbon", live_model=False, require_team=False, ollama=False):
+    load_dotenv()
+    configure_tracing()
     validator = team_validator()
     if require_team and validator is None:
         raise SystemExit("Member 4 validator missing. No substitute allowed in this mode.")
     print("Travel data: fixture. Validator:", "team" if validator else "offline cross-check")
     if live_model or ollama:
-        load_dotenv()
         if ollama:
-            url, key, model = "http://localhost:11434/v1", "ollama", "llama3.1:8b"
+            url, key = "http://127.0.0.1:11434/v1", "ollama"
+            model = os.getenv("MODEL_NAME", "qwen3:4b-instruct-2507-q4_K_M")
         else:
             url, key, model = (os.getenv(k, "").strip() for k in
                                ("MODEL_BASE_URL", "MODEL_API_KEY", "MODEL_NAME"))
@@ -62,7 +81,10 @@ def run(city="lisbon", live_model=False, require_team=False, ollama=False):
         with httpx.Client(trust_env=not ollama) as http:
             client = ModelClient(http, base_url=url, api_key=key, model=model,
                                  json_mode=os.getenv("MODEL_JSON_MODE", "1") != "0")
-            state = demo(client, city=city, validator=validator, timeout=90.0)
+            try:
+                state = demo(client, city=city, validator=validator, timeout=90.0)
+            except ModelError as error:
+                raise SystemExit(f"Live Search NOT verified. {error}") from None
     else:
         state = demo(city=city, validator=validator)
     print("Recommended:", state["result"].recommended, "Backup:", state["result"].backup)
@@ -78,7 +100,7 @@ def run(city="lisbon", live_model=False, require_team=False, ollama=False):
         attempted = {p.ranking_status for p in state["plans"]} - {"not_requested", "insufficient_evidence"}
         if attempted != {"ranked"}:
             raise SystemExit("Live ranking NOT verified. Check model access and output IDs.")
-        print("Live ranking verified for all attempted calls.")
+        print("Model-generated flight parameters and live local ranking verified.")
 
 
 if __name__ == "__main__":

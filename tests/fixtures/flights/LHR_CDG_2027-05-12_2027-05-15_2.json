@@ -1,0 +1,59 @@
+{
+  "fixture_id": "flights-lhr-cdg-2027-05-12-2027-05-15-2",
+  "origin_iata": "LHR",
+  "destination_iata": "CDG",
+  "outbound_date": "2027-05-12",
+  "return_date": "2027-05-15",
+  "adults": 2,
+  "retrieved_at": "2027-03-01T12:00:00+00:00",
+  "offers": [
+    {
+      "flight_id": "CDG-F1",
+      "provider_offer_id": "off_fixture_cdg_1",
+      "currency": "EUR",
+      "party_fare_minor": 28000,
+      "included_carry_on_per_person": 1,
+      "carry_on_fee_per_traveler_minor": 4000,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "CDG",
+          "departure_at": "2027-05-12T13:15:00+01:00",
+          "arrival_at": "2027-05-12T15:35:00+02:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "CDG",
+          "destination_iata": "LHR",
+          "departure_at": "2027-05-15T17:00:00+02:00",
+          "arrival_at": "2027-05-15T17:25:00+01:00"
+        }
+      ]
+    },
+    {
+      "flight_id": "CDG-F2",
+      "provider_offer_id": "off_fixture_cdg_2",
+      "currency": "EUR",
+      "party_fare_minor": 35500,
+      "included_carry_on_per_person": 0,
+      "carry_on_fee_per_traveler_minor": 4000,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "CDG",
+          "departure_at": "2027-05-12T17:15:00+01:00",
+          "arrival_at": "2027-05-12T19:35:00+02:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "CDG",
+          "destination_iata": "LHR",
+          "departure_at": "2027-05-15T17:00:00+02:00",
+          "arrival_at": "2027-05-15T17:25:00+01:00"
+        }
+      ]
+    }
+  ]
+}

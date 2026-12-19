@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from app.contracts import Repair, SearchResult, TripRequest
-from app.model_client import ModelError
+from app.model_client import ModelClient, ModelError
 from app.telemetry import observe
 from app.tools.flights import (
     ALL_DESTINATION_AIRPORTS,
@@ -354,14 +354,14 @@ def run_search(
     *,
     flight_provider: FlightProvider | None = None,
     catalog_dir: Path | None = None,
+    flight_args: FlightSearchArgs | None = None,
     now: datetime | None = None,
     allowed_origins: frozenset[str] | set[str] | None = SUPPORTED_ORIGINS,
     allowed_destinations: frozenset[str] | set[str] | None = ALL_DESTINATION_AIRPORTS,
 ) -> SearchResult:
     """Execute deterministic flight and hotel searches and return a validated SearchResult."""
-    flight_args = FlightSearchArgs.from_trip_request(request)
     flight_result = search_flights(
-        flight_args,
+        flight_args if flight_args is not None else FlightSearchArgs.from_trip_request(request),
         provider=flight_provider,
         repair_hint=repair_hint,
         active_request=request,
@@ -385,6 +385,33 @@ def run_search(
             "hotels": hotel_result.status,
         },
     )
+
+
+def run_structured_search(
+    request: TripRequest,
+    repair_hint: Repair | None = None,
+    *,
+    client: ModelClient,
+    timeout: float,
+    flight_provider: FlightProvider | None = None,
+) -> SearchResult:
+    """Generate the flight tool input under a schema, then execute only approved tools."""
+    trip_fields = FlightSearchArgs.from_trip_request(request)
+    with observe("search.prepare_flight_args") as span:
+        args = client.complete(
+            SEARCH_SYSTEM_PROMPT + "\nReturn only the JSON arguments for search_flights. "
+            "Copy each field from the validated trip data exactly.",
+            trip_fields.model_dump_json(),
+            FlightSearchArgs,
+            timeout=timeout,
+            span_name="model.search",
+            response_schema=FLIGHT_TOOL["parameters"],
+        )
+        if args != trip_fields:
+            span.set_attribute("travel.tool.outcome", "invalid_request")
+            raise ModelError("The Search Agent changed the validated flight search parameters. Try again.")
+        span.set_attribute("travel.tool.outcome", "validated")
+    return run_search(request, repair_hint, flight_provider=flight_provider, flight_args=args)
 
 
 search = run_search

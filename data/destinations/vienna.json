@@ -1,0 +1,26 @@
+{
+  "destination_city_id": "vienna",
+  "city_name": "Vienna",
+  "country": "Austria",
+  "country_code": "AT",
+  "timezone": "Europe/Vienna",
+  "currency": "EUR",
+  "coordinates": {
+    "latitude": 48.2082,
+    "longitude": 16.3738
+  },
+  "airport_codes": [
+    "VIE"
+  ],
+  "hotel_areas": [
+    "center",
+    "leopoldstadt"
+  ],
+  "arrival_buffer_minutes": 45,
+  "departure_buffer_minutes": 120,
+  "catalogs": {
+    "transfers": "data/transfers/vienna.json",
+    "activities": "data/activities/vienna.json",
+    "dining": "data/dining/vienna.json"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "destination_city_id": "barcelona",
+  "city_name": "Barcelona",
+  "country": "Spain",
+  "country_code": "ES",
+  "timezone": "Europe/Madrid",
+  "currency": "EUR",
+  "coordinates": {
+    "latitude": 41.3874,
+    "longitude": 2.1686
+  },
+  "airport_codes": [
+    "BCN"
+  ],
+  "hotel_areas": [
+    "center",
+    "eixample"
+  ],
+  "arrival_buffer_minutes": 45,
+  "departure_buffer_minutes": 120,
+  "catalogs": {
+    "transfers": "data/transfers/barcelona.json",
+    "activities": "data/activities/barcelona.json",
+    "dining": "data/dining/barcelona.json"
+  }
+}

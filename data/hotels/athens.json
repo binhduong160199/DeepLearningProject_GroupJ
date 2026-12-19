@@ -1,0 +1,55 @@
+{
+  "destination_city_id": "athens",
+  "currency": "EUR",
+  "timezone": "Europe/Athens",
+  "catalog_reference": "catalog:athens:v1",
+  "hotels": [
+    {
+      "hotel_id": "ATH-H1",
+      "name": "Agora Courtyard Hotel",
+      "hotel_area": "center",
+      "capacity": 2,
+      "available_from": "2027-07-07",
+      "available_to": "2027-07-10",
+      "nightly_rate_minor": 8500,
+      "check_in_policy": "Sample front-desk check-in until 23:30 local time",
+      "latest_check_in_local_time": "23:30",
+      "cutoff_next_day": false,
+      "amenities": [
+        "wifi",
+        "elevator"
+      ],
+      "mandatory_fees": [
+        {
+          "fee_id": "city_tax",
+          "basis": "per_traveler",
+          "amount_minor": 1500
+        }
+      ]
+    },
+    {
+      "hotel_id": "ATH-H2",
+      "name": "Plaka Terrace Rooms",
+      "hotel_area": "plaka",
+      "capacity": 2,
+      "available_from": "2027-07-07",
+      "available_to": "2027-07-10",
+      "nightly_rate_minor": 9600,
+      "check_in_policy": "Sample front-desk check-in until 23:30 local time",
+      "latest_check_in_local_time": "23:30",
+      "cutoff_next_day": false,
+      "amenities": [
+        "wifi",
+        "elevator",
+        "late_check_in"
+      ],
+      "mandatory_fees": [
+        {
+          "fee_id": "city_tax",
+          "basis": "per_traveler",
+          "amount_minor": 1500
+        }
+      ]
+    }
+  ]
+}

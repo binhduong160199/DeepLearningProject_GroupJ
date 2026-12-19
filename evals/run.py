@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-from typing import Any
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from time import monotonic, perf_counter
@@ -29,6 +28,7 @@ from app.contracts import (
 )
 from app.memory.preferences import MemoryPreferences
 from app.tools.flights import FlightSearchArgs, FlightSearchResult
+from app.tools.transfers import load_catalog
 from app.tools.validate_itinerary import validate_itinerary
 from app.workflow import build_workflow
 
@@ -264,13 +264,14 @@ def _build_plans(
 
     source = SourceRef(kind="fixture", reference="eval-local", retrieved_at=now)
     plans: list[LocalPlan] = []
+    city = load_catalog(request.destination_city_id, "destinations")
     for flight in search.flights:
         for hotel in search.hotels:
             arrival = flight.outbound[-1].arrival_at
             mode = "taxi" if flight.flight_id == "A" else "rail"
             if request.transport_preference == "public_only":
                 mode = "rail"
-            ready = arrival + timedelta(minutes=30)
+            ready = arrival + timedelta(minutes=city["arrival_buffer_minutes"])
             departure = ready + timedelta(minutes=15)
             transfer_arrival = departure + timedelta(minutes=45)
             if case["scenario"] == "missed_transfer":
@@ -307,10 +308,10 @@ def _build_plans(
                         source=source,
                     ),
                 ),
-                destination_iata=request.origin_iata,
+                destination_iata=request.destination_iata,
             )
             if case["scenario"] == "wrong_return_airport":
-                outbound = outbound.model_copy(update={"destination_iata": "LGW"})
+                outbound = outbound.model_copy(update={"destination_iata": request.origin_iata})
             plans.append(
                 LocalPlan(
                     request_id=request.request_id,

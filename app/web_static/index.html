@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Travel Desk · Group J</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>Travel Desk<small>GROUP J</small></span></div>
+      <button class="detail-button" id="open-details" type="button" aria-haspopup="dialog"><span class="code-symbol" aria-hidden="true">⌘</span> Run details <span aria-hidden="true">↗</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">Plan your next<br>getaway.</h1>
+        <p>Find flights, a stay and airport transfers that fit your budget.</p>
+      </div>
+      <a class="photo-credit" href="https://commons.wikimedia.org/wiki/File:Alfama-CCBY.jpg" target="_blank" rel="noopener noreferrer" aria-label="Alfama photo by Miguel Vieira, CC BY 2.0">Alfama, Lisbon ↗</a>
+    </section>
+
+    <div class="workspace">
+      <section class="panel chat" aria-labelledby="chat-title">
+        <div class="panel-heading">
+          <div class="heading-group"><span class="heading-icon" aria-hidden="true">✦</span><div><h2 id="chat-title">Trip assistant</h2><p id="runtime">Connecting to the demo…</p></div></div>
+          <button type="button" id="new-trip" class="quiet-button"><span aria-hidden="true">＋</span> New trip</button>
+        </div>
+
+        <div class="messages" id="messages" role="log" aria-label="Trip conversation" aria-live="polite">
+          <div class="message assistant"><span class="avatar" aria-hidden="true">✦</span><p>Where would you like to go? Share your departure airport, travel dates, group size and total budget.</p></div>
+        </div>
+        <div class="composer-area">
+          <div class="examples" id="examples" aria-label="Example trips"></div>
+          <form id="chat-form" class="composer">
+            <label class="sr-only" for="message">Trip details or follow-up</label>
+            <textarea rows="1" id="message" maxlength="2000" placeholder="Describe your trip or ask a follow-up…" required></textarea>
+            <button id="send" type="submit" class="send-button">Send <span aria-hidden="true">↑</span></button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel itinerary" aria-labelledby="plan-title">
+        <div class="panel-heading">
+          <div class="heading-group"><span class="heading-icon" aria-hidden="true">↗</span><div><h2 id="plan-title">Your itinerary</h2><p>Flights, stay and local logistics</p></div></div>
+          <span class="source-label">Sample data</span>
+        </div>
+        <div id="result" class="result" aria-live="polite">
+          <div class="empty">
+            <div class="empty-icon" aria-hidden="true">✈</div>
+            <h3>Your plan will appear here</h3>
+            <p>Choose an example trip to see a verified itinerary and its price breakdown.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer><span>Group J · Multi-agent travel planner</span><span>Itinerary planning only</span></footer>
+  </main>
+
+  <dialog id="details" aria-labelledby="details-title">
+    <div class="drawer-header">
+      <div><h2 id="details-title">Run details</h2><p>Agent stages, validation evidence and structured output.</p></div>
+      <button type="button" class="close-button" id="close-details" aria-label="Close run details">×</button>
+    </div>
+    <div class="drawer-tabs" aria-label="Run details view">
+      <button type="button" id="show-evidence" aria-pressed="true">Evidence</button>
+      <button type="button" id="show-json" aria-pressed="false">Response JSON</button>
+    </div>
+    <div class="drawer-body" id="evidence"></div>
+    <div class="drawer-body" id="json-panel" hidden>
+      <div class="json-toolbar"><span>API response</span><button type="button" class="quiet-button" id="copy">Copy JSON</button></div>
+      <pre id="payload"></pre>
+    </div>
+  </dialog>
+</body>
+</html>

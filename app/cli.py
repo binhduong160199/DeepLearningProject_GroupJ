@@ -52,6 +52,14 @@ def run_chat(assistant: TravelAssistant, user_id: str):
         print(f"Coordinator> {reply.message}")
         if reply.itinerary is not None:
             print(reply.itinerary.model_dump_json(indent=2))
+        if reply.local_plan is not None and reply.local_plan.local_evidence:
+            print("Local plan for the recommended offer (optional extras are separate):")
+            print(reply.local_plan.model_dump_json(
+                indent=2, include={
+                    "local_evidence", "estimated_extras_minor", "budget_allowance_minor",
+                    "weather_status", "ranking_status",
+                },
+            ))
 
 
 def run_demo(coordinator: Coordinator, flow: Workflow, user_id: str):

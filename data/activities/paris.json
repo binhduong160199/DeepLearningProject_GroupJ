@@ -1,0 +1,44 @@
+{
+  "destination_city_id": "paris",
+  "currency": "EUR",
+  "source": "fixture",
+  "catalog_reference": "activities:paris:v1",
+  "activities": [
+    {
+      "activity_id": "CDG-A01",
+      "name": "Orsay Museum visit",
+      "area": "center",
+      "type": "indoor",
+      "opening_time": "09:00",
+      "closing_time": "18:00",
+      "duration_minutes": 120,
+      "price_per_person_minor": 1700,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-19"
+    },
+    {
+      "activity_id": "CDG-A02",
+      "name": "Seine riverside walk",
+      "area": "center",
+      "type": "outdoor",
+      "opening_time": "09:00",
+      "closing_time": "18:00",
+      "duration_minutes": 90,
+      "price_per_person_minor": 0,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-19"
+    },
+    {
+      "activity_id": "CDG-A03",
+      "name": "Montmartre walking loop",
+      "area": "montmartre",
+      "type": "outdoor",
+      "opening_time": "09:00",
+      "closing_time": "18:00",
+      "duration_minutes": 90,
+      "price_per_person_minor": 0,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-19"
+    }
+  ]
+}

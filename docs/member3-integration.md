@@ -1,17 +1,24 @@
 # Local Logistics integration
 
 Run these commands from the repository root with the project environment selected.
-Each offline command uses the two city catalogs, synthetic weather and the recorded flight offers.
+Each offline command uses the destination catalogs, synthetic weather and the recorded flight offers.
 
 | Command | Evidence |
 | --- | --- |
 | `python -m app.cli --mode fixture --integrated` | Coordinator, revised request, saved preference in a fresh session, Search, Local and validation |
 | `python -m app.local_demo` | Lisbon verdicts, backup and full evidence for the recommendation |
 | `python -m app.local_demo --city madrid` | Madrid scenario |
+| `python -m app.local_demo --city paris` | Paris scenario |
+| `python -m app.local_demo --city rome` | Rome scenario |
+| `python -m app.local_demo --city barcelona` | Barcelona scenario |
+| `python -m app.local_demo --city amsterdam` | Amsterdam scenario |
+| `python -m app.local_demo --city berlin` | Berlin scenario |
+| `python -m app.local_demo --city vienna` | Vienna scenario |
+| `python -m app.local_demo --city athens` | Athens scenario |
 | `python -m app.local_demo --require-team` | Fail if the Member 4 validator is unavailable |
-| `python -m app.local_demo --live-model` | Call the configured course model on synthetic local options |
-| `python -m app.local_demo --ollama` | Optional local llama3.1:8b at localhost port 11434, using the example from the Search tests |
-| `python -m app.cli --mode chat --integrated` | Configured course model for intake and ranking, with fixture offers |
+| `python -m app.local_demo --live-model` | Constrain flight tool inputs and rank local options with the configured model |
+| `python -m app.local_demo --ollama` | Local Ollama on port 11434 using MODEL_NAME or the default Qwen3 demo model |
+| `python -m app.cli --mode chat --integrated` | Real model for intake, structured flight search and local ranking, with fixture travel data |
 | `python -m pytest -q -rs` | Offline tests and reasons for optional skips |
 
 The original CLI defaults remain unchanged. Live model mode needs MODEL_BASE_URL, MODEL_NAME and MODEL_API_KEY via the environment or an ignored local .env. Never commit credentials. Live demo mode returns failure if no ranking succeeds or any attempted call uses a fallback. Model selection ranks only supplied identifiers. Python retains authority over cost, availability, dietary evidence and transfer timing. No bookings occur.

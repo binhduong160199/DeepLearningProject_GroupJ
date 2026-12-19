@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from app.agents.coordinator import Coordinator
 from app.agents.intake import ModelIntake
-from app.contracts import PreferenceProfile, TripRequest, ValidationResult
+from app.contracts import LocalPlan, PreferenceProfile, TripRequest, ValidationResult
 from app.memory.sessions import StaleSession
 from app.telemetry import observe
 from app.workflow import WorkflowState
@@ -20,6 +20,10 @@ class TurnResult:
     message: str
     itinerary: ValidationResult | None = None
     preference_saved: bool = False
+    local_plan: LocalPlan | None = None
+    trip: TripRequest | None = None
+    repairs: int = 0
+    trace_id: str | None = None
 
 
 Workflow = Callable[[WorkflowState], WorkflowState]
@@ -113,7 +117,8 @@ class TravelAssistant:
 
             state = self.workflow({"request": turn.request, "deadline": deadline})
             result = state["result"]
-            span.set_attribute("travel.workflow.repairs", state.get("repairs", 0))
+            repairs = state.get("repairs", 0)
+            span.set_attribute("travel.workflow.repairs", repairs)
             if result.recommended:
                 reply = "A feasible itinerary has been verified; this is not a reservation."
             elif result.verdicts:
@@ -124,4 +129,14 @@ class TravelAssistant:
                 user_id, session_id, result, expected=turn.session, reply=reply
             ):
                 raise StaleSession("The trip changed before planning finished. Please retry.")
-            return TurnResult(reply + memory_warning, itinerary=result)
+            selected_plan = next(
+                (plan for plan in state.get("plans", ())
+                 if (plan.flight_id, plan.hotel_id) == result.recommended),
+                None,
+            )
+            span_context = span.get_span_context()
+            return TurnResult(
+                reply + memory_warning, itinerary=result, local_plan=selected_plan,
+                trip=turn.request, repairs=repairs,
+                trace_id=f"{span_context.trace_id:032x}" if span_context.is_valid else None,
+            )

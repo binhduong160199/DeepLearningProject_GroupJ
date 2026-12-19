@@ -30,6 +30,13 @@ SUPPORTED_ORIGINS: frozenset[str] = frozenset({"LHR", "LGW", "FRA", "CDG", "AMS"
 SUPPORTED_DESTINATIONS: dict[str, frozenset[str]] = {
     "lisbon": frozenset({"LIS"}),
     "madrid": frozenset({"MAD"}),
+    "paris": frozenset({"CDG"}),
+    "rome": frozenset({"FCO"}),
+    "barcelona": frozenset({"BCN"}),
+    "amsterdam": frozenset({"AMS"}),
+    "berlin": frozenset({"BER"}),
+    "vienna": frozenset({"VIE"}),
+    "athens": frozenset({"ATH"}),
 }
 ALL_DESTINATION_AIRPORTS: frozenset[str] = frozenset(
     code for codes in SUPPORTED_DESTINATIONS.values() for code in codes
@@ -40,9 +47,14 @@ AIRPORT_TIMEZONES: dict[str, str] = {
     "LGW": "Europe/London",
     "LIS": "Europe/Lisbon",
     "MAD": "Europe/Madrid",
+    "BCN": "Europe/Madrid",
+    "FCO": "Europe/Rome",
     "FRA": "Europe/Berlin",
     "CDG": "Europe/Paris",
     "AMS": "Europe/Amsterdam",
+    "BER": "Europe/Berlin",
+    "VIE": "Europe/Vienna",
+    "ATH": "Europe/Athens",
 }
 
 _ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")

@@ -136,3 +136,32 @@ def test_expired_deadline_stops_before_search():
     flow = build_workflow(unexpected_search, fixtures.local, fixtures.validate)
     with pytest.raises(TimeoutError):
         flow.invoke({"request": request, "deadline": monotonic() - 1})
+
+
+def test_explicit_total_budget_survives_missing_model_field(assistant):
+    app, responses, calls = assistant
+    responses.append({"patch": fixtures.DEMO_REQUEST | {"max_total_minor": None}})
+    reply = app.handle_turn(
+        "alice", "trip", "Plan the sample trip. Our budget is 750 EUR and we need carry-on."
+    )
+    assert reply.itinerary.recommended == ("B", "H1")
+    assert calls[0]["stated_total_budget_minor"] == 75000
+
+    revised = app.handle_turn("alice", "trip", "My total budget is 700 EUR for both travelers.")
+    session = app.coordinator.sessions.get("alice", "trip")
+    assert revised.itinerary.request_id == reply.itinerary.request_id
+    assert session.draft.max_total_minor == 70000
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("message", [
+    "My budget is 750 EUR per person.",
+    "My budget is 750 EUR or 900 EUR.",
+    "Don't set the budget to 750 EUR.",
+])
+def test_ambiguous_budget_still_requires_model_interpretation(assistant, message):
+    app, responses, calls = assistant
+    responses.append({"clarification": "What is the total EUR budget?"})
+    reply = app.handle_turn("alice", "trip", message)
+    assert reply.itinerary is None
+    assert calls[0]["stated_total_budget_minor"] is None

@@ -1,0 +1,26 @@
+{
+  "destination_city_id": "athens",
+  "city_name": "Athens",
+  "country": "Greece",
+  "country_code": "GR",
+  "timezone": "Europe/Athens",
+  "currency": "EUR",
+  "coordinates": {
+    "latitude": 37.9838,
+    "longitude": 23.7275
+  },
+  "airport_codes": [
+    "ATH"
+  ],
+  "hotel_areas": [
+    "center",
+    "plaka"
+  ],
+  "arrival_buffer_minutes": 45,
+  "departure_buffer_minutes": 120,
+  "catalogs": {
+    "transfers": "data/transfers/athens.json",
+    "activities": "data/activities/athens.json",
+    "dining": "data/dining/athens.json"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "fixture_id": "flights-lhr-ber-2027-06-16-2027-06-19-2",
+  "origin_iata": "LHR",
+  "destination_iata": "BER",
+  "outbound_date": "2027-06-16",
+  "return_date": "2027-06-19",
+  "adults": 2,
+  "retrieved_at": "2027-03-01T12:00:00+00:00",
+  "offers": [
+    {
+      "flight_id": "BER-F1",
+      "provider_offer_id": "off_fixture_ber_1",
+      "currency": "EUR",
+      "party_fare_minor": 27500,
+      "included_carry_on_per_person": 1,
+      "carry_on_fee_per_traveler_minor": 4000,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "BER",
+          "departure_at": "2027-06-16T13:15:00+01:00",
+          "arrival_at": "2027-06-16T16:10:00+02:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "BER",
+          "destination_iata": "LHR",
+          "departure_at": "2027-06-19T17:00:00+02:00",
+          "arrival_at": "2027-06-19T18:00:00+01:00"
+        }
+      ]
+    },
+    {
+      "flight_id": "BER-F2",
+      "provider_offer_id": "off_fixture_ber_2",
+      "currency": "EUR",
+      "party_fare_minor": 37000,
+      "included_carry_on_per_person": 0,
+      "carry_on_fee_per_traveler_minor": 4000,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "BER",
+          "departure_at": "2027-06-16T17:15:00+01:00",
+          "arrival_at": "2027-06-16T20:10:00+02:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "BER",
+          "destination_iata": "LHR",
+          "departure_at": "2027-06-19T17:00:00+02:00",
+          "arrival_at": "2027-06-19T18:00:00+01:00"
+        }
+      ]
+    }
+  ]
+}
