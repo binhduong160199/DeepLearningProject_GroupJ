@@ -109,3 +109,21 @@ def test_live_failure_is_reported(monkeypatch):
                         lambda *a, **k: (_ for _ in ()).throw(ModelError("offline")))
     with pytest.raises(SystemExit, match="NOT verified"):
         local_demo.run(ollama=True)
+
+
+def test_madrid_airport_bus_with_production_validator():
+    from app.tools.validate_itinerary import validate_itinerary
+
+    state = local_demo.demo(city="madrid", validator=validate_itinerary)
+    result = state["result"]
+
+    assert result.recommended == ("MB", "M1")
+
+    selected = next(
+        v for v in result.verdicts
+        if (v.flight_id, v.hotel_id) == result.recommended
+    )
+
+    assert selected.status == "verified"
+    assert selected.total_minor == 67200
+    assert "unsupported_transport" not in selected.reason_codes

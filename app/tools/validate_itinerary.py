@@ -21,7 +21,7 @@ from app.contracts import (
 from app.telemetry import observe
 
 PriceAmounts: TypeAlias = list[int | None]
-PUBLIC_MODES = frozenset({"bus", "metro", "rail", "tram", "walking", "public_transport"})
+PUBLIC_MODES = frozenset({"bus", "airport_bus", "metro", "rail", "tram", "walking", "public_transport"})
 APPROVED_MODES = PUBLIC_MODES | frozenset({"rideshare", "shuttle", "taxi"})
 
 
