@@ -1,0 +1,26 @@
+{
+  "destination_city_id": "berlin",
+  "city_name": "Berlin",
+  "country": "Germany",
+  "country_code": "DE",
+  "timezone": "Europe/Berlin",
+  "currency": "EUR",
+  "coordinates": {
+    "latitude": 52.52,
+    "longitude": 13.405
+  },
+  "airport_codes": [
+    "BER"
+  ],
+  "hotel_areas": [
+    "center",
+    "kreuzberg"
+  ],
+  "arrival_buffer_minutes": 45,
+  "departure_buffer_minutes": 120,
+  "catalogs": {
+    "transfers": "data/transfers/berlin.json",
+    "activities": "data/activities/berlin.json",
+    "dining": "data/dining/berlin.json"
+  }
+}

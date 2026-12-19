@@ -1,0 +1,26 @@
+{
+  "destination_city_id": "paris",
+  "city_name": "Paris",
+  "country": "France",
+  "country_code": "FR",
+  "timezone": "Europe/Paris",
+  "currency": "EUR",
+  "coordinates": {
+    "latitude": 48.8566,
+    "longitude": 2.3522
+  },
+  "airport_codes": [
+    "CDG"
+  ],
+  "hotel_areas": [
+    "center",
+    "montmartre"
+  ],
+  "arrival_buffer_minutes": 45,
+  "departure_buffer_minutes": 120,
+  "catalogs": {
+    "transfers": "data/transfers/paris.json",
+    "activities": "data/activities/paris.json",
+    "dining": "data/dining/paris.json"
+  }
+}

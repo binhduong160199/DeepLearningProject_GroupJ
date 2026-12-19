@@ -1,0 +1,65 @@
+[
+  {
+    "city": "Lisbon",
+    "city_id": "lisbon",
+    "airport": "LIS",
+    "outbound": "2027-03-10",
+    "returning": "2027-03-13"
+  },
+  {
+    "city": "Madrid",
+    "city_id": "madrid",
+    "airport": "MAD",
+    "outbound": "2027-04-14",
+    "returning": "2027-04-17"
+  },
+  {
+    "city": "Paris",
+    "city_id": "paris",
+    "airport": "CDG",
+    "outbound": "2027-05-12",
+    "returning": "2027-05-15"
+  },
+  {
+    "city": "Rome",
+    "city_id": "rome",
+    "airport": "FCO",
+    "outbound": "2027-06-09",
+    "returning": "2027-06-12"
+  },
+  {
+    "city": "Barcelona",
+    "city_id": "barcelona",
+    "airport": "BCN",
+    "outbound": "2027-05-26",
+    "returning": "2027-05-29"
+  },
+  {
+    "city": "Amsterdam",
+    "city_id": "amsterdam",
+    "airport": "AMS",
+    "outbound": "2027-05-05",
+    "returning": "2027-05-08"
+  },
+  {
+    "city": "Berlin",
+    "city_id": "berlin",
+    "airport": "BER",
+    "outbound": "2027-06-16",
+    "returning": "2027-06-19"
+  },
+  {
+    "city": "Vienna",
+    "city_id": "vienna",
+    "airport": "VIE",
+    "outbound": "2027-06-23",
+    "returning": "2027-06-26"
+  },
+  {
+    "city": "Athens",
+    "city_id": "athens",
+    "airport": "ATH",
+    "outbound": "2027-07-07",
+    "returning": "2027-07-10"
+  }
+]

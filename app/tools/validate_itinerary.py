@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import TypeAlias
 
 from app.contracts import (
@@ -14,14 +14,18 @@ from app.contracts import (
     Repair,
     SearchResult,
     SourceRef,
+    TransferPlan,
     TripRequest,
     ValidationResult,
     VerifiedTiming,
 )
 from app.telemetry import observe
+from app.tools.transfers import load_catalog
 
 PriceAmounts: TypeAlias = list[int | None]
-PUBLIC_MODES = frozenset({"bus", "metro", "rail", "tram", "walking", "public_transport"})
+PUBLIC_MODES = frozenset(
+    {"airport_bus", "bus", "metro", "rail", "tram", "walking", "public_transport"}
+)
 APPROVED_MODES = PUBLIC_MODES | frozenset({"rideshare", "shuttle", "taxi"})
 
 
@@ -55,12 +59,22 @@ def _deduplicate_lines(
     return tuple(unique.values())
 
 
+def _airport_endpoint(transfer: TransferPlan, direction: str) -> str | None:
+    if transfer.direction is not None and transfer.direction != direction:
+        return None
+    if direction == "inbound":
+        return transfer.origin_iata or transfer.from_area
+    return transfer.destination_iata or transfer.to_area
+
+
 def _timings(
     request: TripRequest,
     flight: FlightOffer | None,
     plan: LocalPlan,
     hotel: HotelOffer | None,
     reasons: list[str],
+    arrival_buffer: timedelta,
+    departure_buffer: timedelta,
 ) -> tuple[VerifiedTiming, ...]:
     result: list[VerifiedTiming] = []
     inbound_flight_arrival = flight.outbound[-1].arrival_at if flight and flight.outbound else None
@@ -70,14 +84,14 @@ def _timings(
     if inbound is None:
         _append_reason(reasons, "missing_source_data")
     else:
-        if inbound.origin_iata != request.destination_iata:
+        if _airport_endpoint(inbound, "inbound") != request.destination_iata:
             _append_reason(reasons, "missing_source_data")
         if inbound_flight_arrival is not None:
-            if inbound.ready_at < inbound_flight_arrival or inbound.departure_at < inbound.ready_at:
-                _append_reason(reasons, "missed_transfer")
-            if inbound.departure_at < inbound_flight_arrival:
-                _append_reason(reasons, "missed_transfer")
-            if inbound.arrival_at < inbound.departure_at:
+            earliest_ready = inbound_flight_arrival.astimezone(timezone.utc) + arrival_buffer
+            if (
+                inbound.ready_at < earliest_ready
+                or not inbound.ready_at <= inbound.departure_at <= inbound.arrival_at
+            ):
                 _append_reason(reasons, "missed_transfer")
             if hotel is not None and inbound.arrival_at > hotel.latest_check_in_at:
                 _append_reason(reasons, "late_check_in")
@@ -96,14 +110,14 @@ def _timings(
     if outbound is None:
         _append_reason(reasons, "missing_source_data")
     else:
-        if outbound.destination_iata != request.origin_iata:
+        if _airport_endpoint(outbound, "outbound") != request.destination_iata:
             _append_reason(reasons, "missing_source_data")
         if return_flight_departure is not None:
-            if outbound.ready_at > outbound.departure_at:
-                _append_reason(reasons, "missed_transfer")
-            if outbound.departure_at < outbound.ready_at or outbound.arrival_at < outbound.departure_at:
-                _append_reason(reasons, "missed_transfer")
-            if outbound.arrival_at > return_flight_departure:
+            latest_airport_arrival = return_flight_departure.astimezone(timezone.utc) - departure_buffer
+            if (
+                outbound.arrival_at > latest_airport_arrival
+                or not outbound.ready_at <= outbound.departure_at <= outbound.arrival_at
+            ):
                 _append_reason(reasons, "missed_transfer")
             result.extend(
                 (
@@ -113,6 +127,8 @@ def _timings(
                     VerifiedTiming(label="return_flight_departure", at=return_flight_departure),
                 )
             )
+    if inbound is not None and outbound is not None and inbound.arrival_at >= outbound.ready_at:
+        _append_reason(reasons, "no_stay_window")
     return tuple(result)
 
 
@@ -121,8 +137,12 @@ def _validate_candidate(
     search: SearchResult,
     plan: LocalPlan,
     now: datetime,
+    arrival_buffer: timedelta,
+    departure_buffer: timedelta,
 ) -> tuple[CandidateVerdict, tuple[int, int, float, str]]:
     reasons = list(plan.reason_codes)
+    if "missed_check_in" in reasons:
+        _append_reason(reasons, "late_check_in")
     flights = [offer for offer in search.flights if offer.flight_id == plan.flight_id]
     hotels = [offer for offer in search.hotels if offer.hotel_id == plan.hotel_id]
     flight = flights[0] if len(flights) == 1 else None
@@ -209,7 +229,7 @@ def _validate_candidate(
         elif transfer.mode.casefold() not in APPROVED_MODES:
             _append_reason(reasons, "unsupported_transport")
 
-    verified_times = _timings(request, flight, plan, hotel, reasons)
+    verified_times = _timings(request, flight, plan, hotel, reasons, arrival_buffer, departure_buffer)
     unique_lines = _deduplicate_lines(tuple(lines), reasons)
     for line in unique_lines:
         evidence.append(line.source)
@@ -243,6 +263,7 @@ def _validate_candidate(
         "expired_offer", "invalid_currency", "route_mismatch", "date_mismatch",
         "missed_transfer", "late_check_in", "over_budget", "unsupported_transport",
         "room_capacity", "unmet_hotel_requirement", "id_mismatch", "duplicate_price_line",
+        "no_stay_window",
     }
     incomplete = {"missing_source_data", "unknown_required_fee"}
     status = (
@@ -302,9 +323,12 @@ def validate_itinerary(
     ):
         raise ValueError("Local plan belongs to a stale or different trip revision.")
 
+    destination = load_catalog(request.destination_city_id, "destinations")
+    arrival_buffer = timedelta(minutes=destination["arrival_buffer_minutes"])
+    departure_buffer = timedelta(minutes=destination["departure_buffer_minutes"])
     with observe("tool.validate_itinerary") as span:
         candidates = [
-            _validate_candidate(request, search, plan, reference_time)
+            _validate_candidate(request, search, plan, reference_time, arrival_buffer, departure_buffer)
             for plan in local_plans
         ]
         verdicts = tuple(verdict for verdict, _ in candidates)

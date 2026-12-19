@@ -1,0 +1,44 @@
+{
+  "destination_city_id": "berlin",
+  "currency": "EUR",
+  "source": "fixture",
+  "catalog_reference": "activities:berlin:v1",
+  "activities": [
+    {
+      "activity_id": "BER-A01",
+      "name": "German Museum of Technology visit",
+      "area": "center",
+      "type": "indoor",
+      "opening_time": "09:00",
+      "closing_time": "18:00",
+      "duration_minutes": 120,
+      "price_per_person_minor": 1700,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-19"
+    },
+    {
+      "activity_id": "BER-A02",
+      "name": "Brandenburg Gate walk",
+      "area": "center",
+      "type": "outdoor",
+      "opening_time": "09:00",
+      "closing_time": "18:00",
+      "duration_minutes": 90,
+      "price_per_person_minor": 0,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-19"
+    },
+    {
+      "activity_id": "BER-A03",
+      "name": "Landwehr Canal walk",
+      "area": "kreuzberg",
+      "type": "outdoor",
+      "opening_time": "09:00",
+      "closing_time": "18:00",
+      "duration_minutes": 90,
+      "price_per_person_minor": 0,
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-19"
+    }
+  ]
+}

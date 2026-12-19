@@ -1,0 +1,59 @@
+{
+  "fixture_id": "flights-lhr-ath-2027-07-07-2027-07-10-2",
+  "origin_iata": "LHR",
+  "destination_iata": "ATH",
+  "outbound_date": "2027-07-07",
+  "return_date": "2027-07-10",
+  "adults": 2,
+  "retrieved_at": "2027-03-01T12:00:00+00:00",
+  "offers": [
+    {
+      "flight_id": "ATH-F1",
+      "provider_offer_id": "off_fixture_ath_1",
+      "currency": "EUR",
+      "party_fare_minor": 33500,
+      "included_carry_on_per_person": 1,
+      "carry_on_fee_per_traveler_minor": 4000,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "ATH",
+          "departure_at": "2027-07-07T12:45:00+01:00",
+          "arrival_at": "2027-07-07T18:20:00+03:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "ATH",
+          "destination_iata": "LHR",
+          "departure_at": "2027-07-10T17:00:00+03:00",
+          "arrival_at": "2027-07-10T18:55:00+01:00"
+        }
+      ]
+    },
+    {
+      "flight_id": "ATH-F2",
+      "provider_offer_id": "off_fixture_ath_2",
+      "currency": "EUR",
+      "party_fare_minor": 43000,
+      "included_carry_on_per_person": 0,
+      "carry_on_fee_per_traveler_minor": 4000,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "ATH",
+          "departure_at": "2027-07-07T15:45:00+01:00",
+          "arrival_at": "2027-07-07T21:20:00+03:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "ATH",
+          "destination_iata": "LHR",
+          "departure_at": "2027-07-10T17:00:00+03:00",
+          "arrival_at": "2027-07-10T18:55:00+01:00"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "destination_city_id": "amsterdam",
+  "currency": "EUR",
+  "timezone": "Europe/Amsterdam",
+  "catalog_reference": "catalog:amsterdam:v1",
+  "hotels": [
+    {
+      "hotel_id": "AMS-H1",
+      "name": "Canal Courtyard Hotel",
+      "hotel_area": "center",
+      "capacity": 2,
+      "available_from": "2027-05-05",
+      "available_to": "2027-05-08",
+      "nightly_rate_minor": 11000,
+      "check_in_policy": "Sample front-desk check-in until 23:30 local time",
+      "latest_check_in_local_time": "23:30",
+      "cutoff_next_day": false,
+      "amenities": [
+        "wifi",
+        "elevator"
+      ],
+      "mandatory_fees": [
+        {
+          "fee_id": "city_tax",
+          "basis": "per_traveler",
+          "amount_minor": 900
+        }
+      ]
+    },
+    {
+      "hotel_id": "AMS-H2",
+      "name": "Jordaan Brick House",
+      "hotel_area": "jordaan",
+      "capacity": 2,
+      "available_from": "2027-05-05",
+      "available_to": "2027-05-08",
+      "nightly_rate_minor": 12100,
+      "check_in_policy": "Sample front-desk check-in until 23:30 local time",
+      "latest_check_in_local_time": "23:30",
+      "cutoff_next_day": false,
+      "amenities": [
+        "wifi",
+        "elevator",
+        "late_check_in"
+      ],
+      "mandatory_fees": [
+        {
+          "fee_id": "city_tax",
+          "basis": "per_traveler",
+          "amount_minor": 900
+        }
+      ]
+    }
+  ]
+}

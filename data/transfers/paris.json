@@ -1,0 +1,55 @@
+{
+  "destination_city_id": "paris",
+  "currency": "EUR",
+  "airport_code": "CDG",
+  "timezone": "Europe/Paris",
+  "source": "fixture",
+  "catalog_reference": "transfers:paris:v1",
+  "inbound": {
+    "mode": "rail",
+    "duration_minutes": 40,
+    "price_per_person_minor": 1200,
+    "service_dates": [
+      "2027-05-12"
+    ],
+    "departures": [
+      "16:45",
+      "17:15",
+      "17:45",
+      "18:15",
+      "19:00",
+      "20:00",
+      "21:00",
+      "22:00"
+    ]
+  },
+  "outbound": {
+    "mode": "rail",
+    "duration_minutes": 40,
+    "price_per_person_minor": 1200,
+    "service_dates": [
+      "2027-05-15"
+    ],
+    "departures": [
+      "10:00",
+      "11:00",
+      "12:00",
+      "13:00",
+      "13:45",
+      "14:00"
+    ],
+    "terminal_walk_minutes": 10
+  },
+  "hotel_walk_minutes": {
+    "center": 8,
+    "montmartre": 15
+  },
+  "fallback": {
+    "mode": "taxi",
+    "available": true,
+    "wait_minutes": 10,
+    "duration_minutes": 40,
+    "price_per_party_minor": 7500,
+    "max_passengers": 4
+  }
+}

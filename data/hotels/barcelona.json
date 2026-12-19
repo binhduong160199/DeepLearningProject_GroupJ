@@ -1,0 +1,55 @@
+{
+  "destination_city_id": "barcelona",
+  "currency": "EUR",
+  "timezone": "Europe/Madrid",
+  "catalog_reference": "catalog:barcelona:v1",
+  "hotels": [
+    {
+      "hotel_id": "BCN-H1",
+      "name": "Old Town Patio Hotel",
+      "hotel_area": "center",
+      "capacity": 2,
+      "available_from": "2027-05-26",
+      "available_to": "2027-05-29",
+      "nightly_rate_minor": 10000,
+      "check_in_policy": "Sample front-desk check-in until 23:30 local time",
+      "latest_check_in_local_time": "23:30",
+      "cutoff_next_day": false,
+      "amenities": [
+        "wifi",
+        "elevator"
+      ],
+      "mandatory_fees": [
+        {
+          "fee_id": "city_tax",
+          "basis": "per_traveler",
+          "amount_minor": 1200
+        }
+      ]
+    },
+    {
+      "hotel_id": "BCN-H2",
+      "name": "Eixample Corner Rooms",
+      "hotel_area": "eixample",
+      "capacity": 2,
+      "available_from": "2027-05-26",
+      "available_to": "2027-05-29",
+      "nightly_rate_minor": 11100,
+      "check_in_policy": "Sample front-desk check-in until 23:30 local time",
+      "latest_check_in_local_time": "23:30",
+      "cutoff_next_day": false,
+      "amenities": [
+        "wifi",
+        "elevator",
+        "late_check_in"
+      ],
+      "mandatory_fees": [
+        {
+          "fee_id": "city_tax",
+          "basis": "per_traveler",
+          "amount_minor": 1200
+        }
+      ]
+    }
+  ]
+}

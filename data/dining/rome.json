@@ -1,0 +1,38 @@
+{
+  "destination_city_id": "rome",
+  "currency": "EUR",
+  "source": "fixture",
+  "catalog_reference": "dining:rome:v1",
+  "restaurants": [
+    {
+      "restaurant_id": "FCO-R01",
+      "name": "Forum Garden Trattoria",
+      "area": "center",
+      "opening_time": "12:00",
+      "closing_time": "22:30",
+      "duration_minutes": 60,
+      "price_per_person_minor": 2100,
+      "dietary_tags": [
+        "vegetarian",
+        "vegan"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-19"
+    },
+    {
+      "restaurant_id": "FCO-R02",
+      "name": "Trastevere Market Kitchen",
+      "area": "trastevere",
+      "opening_time": "12:00",
+      "closing_time": "22:30",
+      "duration_minutes": 60,
+      "price_per_person_minor": 2400,
+      "dietary_tags": [
+        "vegetarian",
+        "gluten_free"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-19"
+    }
+  ]
+}

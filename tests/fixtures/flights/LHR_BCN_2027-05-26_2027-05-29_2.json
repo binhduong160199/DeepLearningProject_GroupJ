@@ -1,0 +1,59 @@
+{
+  "fixture_id": "flights-lhr-bcn-2027-05-26-2027-05-29-2",
+  "origin_iata": "LHR",
+  "destination_iata": "BCN",
+  "outbound_date": "2027-05-26",
+  "return_date": "2027-05-29",
+  "adults": 2,
+  "retrieved_at": "2027-03-01T12:00:00+00:00",
+  "offers": [
+    {
+      "flight_id": "BCN-F1",
+      "provider_offer_id": "off_fixture_bcn_1",
+      "currency": "EUR",
+      "party_fare_minor": 25500,
+      "included_carry_on_per_person": 1,
+      "carry_on_fee_per_traveler_minor": 4000,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "BCN",
+          "departure_at": "2027-05-26T13:15:00+01:00",
+          "arrival_at": "2027-05-26T16:25:00+02:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "BCN",
+          "destination_iata": "LHR",
+          "departure_at": "2027-05-29T17:00:00+02:00",
+          "arrival_at": "2027-05-29T18:15:00+01:00"
+        }
+      ]
+    },
+    {
+      "flight_id": "BCN-F2",
+      "provider_offer_id": "off_fixture_bcn_2",
+      "currency": "EUR",
+      "party_fare_minor": 33000,
+      "included_carry_on_per_person": 0,
+      "carry_on_fee_per_traveler_minor": 4000,
+      "outbound": [
+        {
+          "origin_iata": "LHR",
+          "destination_iata": "BCN",
+          "departure_at": "2027-05-26T17:15:00+01:00",
+          "arrival_at": "2027-05-26T20:25:00+02:00"
+        }
+      ],
+      "inbound": [
+        {
+          "origin_iata": "BCN",
+          "destination_iata": "LHR",
+          "departure_at": "2027-05-29T17:00:00+02:00",
+          "arrival_at": "2027-05-29T18:15:00+01:00"
+        }
+      ]
+    }
+  ]
+}

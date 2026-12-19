@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
@@ -149,6 +149,28 @@ def test_missed_transfer_and_public_only_fallback_are_rejected():
     assert "missed_transfer" in result.verdicts[0].reason_codes
 
 
+@pytest.mark.parametrize("direction", ["inbound", "outbound"])
+def test_airport_transfer_must_respect_configured_buffer(direction):
+    request = _request()
+    search, plans = _candidate(request, "earlier_arrival")
+    plan = plans[0]
+    flight = search.flights[0]
+    if direction == "inbound":
+        early = flight.outbound[-1].arrival_at + timedelta(minutes=44)
+        transfer = plan.inbound.model_copy(update={"ready_at": early})
+    else:
+        late = flight.inbound[0].departure_at - timedelta(minutes=1)
+        transfer = plan.outbound.model_copy(update={"arrival_at": late})
+
+    verdict = validate_itinerary(
+        request, search, (plan.model_copy(update={direction: transfer}),), now=FIXED_NOW,
+    )
+
+    assert verdict.recommended is None
+    assert verdict.verdicts[0].status == "infeasible"
+    assert "missed_transfer" in verdict.verdicts[0].reason_codes
+
+
 def test_stale_handoffs_and_wrong_return_airport_target_are_rejected():
     request = _request(max_total_minor=80000)
     search, plans = _candidate(request)
@@ -158,7 +180,7 @@ def test_stale_handoffs_and_wrong_return_airport_target_are_rejected():
             plans, now=FIXED_NOW,
         )
 
-    wrong_target = plans[0].outbound.model_copy(update={"destination_iata": "LGW"})
+    wrong_target = plans[0].outbound.model_copy(update={"destination_iata": request.origin_iata})
     result = validate_itinerary(
         request, search,
         (plans[0].model_copy(update={"outbound": wrong_target}),),
@@ -166,3 +188,70 @@ def test_stale_handoffs_and_wrong_return_airport_target_are_rejected():
     )
     assert result.verdicts[0].status == "incomplete"
     assert "missing_source_data" in result.verdicts[0].reason_codes
+
+
+@pytest.mark.parametrize(
+    ("airport", "city"),
+    [("LIS", "lisbon"), ("MAD", "madrid")],
+)
+def test_airport_bus_transfer_uses_destination_airport_for_both_directions(airport, city):
+    request = _request(
+        destination_iata=airport,
+        destination_city_id=city,
+        transport_preference="public_only",
+    )
+    fixture_request = request.model_copy(
+        update={"destination_iata": "LIS", "destination_city_id": "lisbon"}
+    )
+    search = fixtures.search(fixture_request, "earlier_arrival")
+    flight = search.flights[0].model_copy(
+        update={
+            "outbound": tuple(
+                segment.model_copy(update={"destination_iata": airport})
+                for segment in search.flights[0].outbound
+            ),
+            "inbound": tuple(
+                segment.model_copy(update={"origin_iata": airport})
+                for segment in search.flights[0].inbound
+            ),
+        }
+    )
+    search = search.model_copy(update={"flights": (flight,)})
+    plans = fixtures.local(
+        request.model_copy(update={"transport_preference": "any"}), search
+    )
+    plan = plans[0].model_copy(
+        update={
+            "inbound": plans[0].inbound.model_copy(
+                update={
+                    "direction": "inbound",
+                    "from_area": airport,
+                    "to_area": "center",
+                    "origin_iata": None,
+                    "mode": "airport_bus",
+                }
+            ),
+            "outbound": plans[0].outbound.model_copy(
+                update={
+                    "direction": "outbound",
+                    "from_area": "center",
+                    "to_area": airport,
+                    "destination_iata": None,
+                    "mode": "airport_bus",
+                }
+            ),
+        }
+    )
+
+    result = validate_itinerary(request, search, (plan,), now=FIXED_NOW)
+    assert result.recommended == ("B", "H1")
+    assert result.verdicts[0].total_minor == 68000
+
+    wrong_target = plan.model_copy(
+        update={
+            "outbound": plan.outbound.model_copy(update={"to_area": request.origin_iata})
+        }
+    )
+    rejected = validate_itinerary(request, search, (wrong_target,), now=FIXED_NOW)
+    assert rejected.recommended is None
+    assert "missing_source_data" in rejected.verdicts[0].reason_codes

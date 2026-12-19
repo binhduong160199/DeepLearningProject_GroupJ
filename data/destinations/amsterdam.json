@@ -1,0 +1,26 @@
+{
+  "destination_city_id": "amsterdam",
+  "city_name": "Amsterdam",
+  "country": "Netherlands",
+  "country_code": "NL",
+  "timezone": "Europe/Amsterdam",
+  "currency": "EUR",
+  "coordinates": {
+    "latitude": 52.3676,
+    "longitude": 4.9041
+  },
+  "airport_codes": [
+    "AMS"
+  ],
+  "hotel_areas": [
+    "center",
+    "jordaan"
+  ],
+  "arrival_buffer_minutes": 45,
+  "departure_buffer_minutes": 120,
+  "catalogs": {
+    "transfers": "data/transfers/amsterdam.json",
+    "activities": "data/activities/amsterdam.json",
+    "dining": "data/dining/amsterdam.json"
+  }
+}

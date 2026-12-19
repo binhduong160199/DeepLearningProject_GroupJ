@@ -1,5 +1,6 @@
-"""Small OpenAI-compatible JSON completion adapter for Coordinator intake."""
+"""OpenAI-compatible JSON completion adapter for the travel agents."""
 
+from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
@@ -36,6 +37,7 @@ class ModelClient:
     def complete[T: BaseModel](
         self, prompt: str, context: str, output: type[T], *, timeout: float,
         span_name: str = "model.coordinator.intake",
+        response_schema: dict[str, Any] | None = None,
     ) -> T:
         payload = {
             "model": self.model,
@@ -44,7 +46,17 @@ class ModelClient:
                 {"role": "user", "content": context},
             ],
         }
-        if self.json_mode:
+        if response_schema is not None:
+            payload["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": output.__name__,
+                    "strict": True,
+                    "schema": response_schema,
+                },
+            }
+            payload["temperature"] = 0
+        elif self.json_mode:
             payload["response_format"] = {"type": "json_object"}
         with observe(span_name) as span:
             span.set_attribute("gen_ai.request.model", self.model)
@@ -75,4 +87,6 @@ class ModelClient:
             except httpx.RequestError:
                 raise ModelError("The model endpoint could not be reached.") from None
             except (ValueError, KeyError, TypeError, IndexError, AttributeError):
+                if response_schema is not None:
+                    raise ModelError("The model returned invalid flight tool parameters. Try again.") from None
                 raise ModelError("The model returned an invalid intake response. Try rephrasing.") from None

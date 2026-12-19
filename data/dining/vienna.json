@@ -1,0 +1,38 @@
+{
+  "destination_city_id": "vienna",
+  "currency": "EUR",
+  "source": "fixture",
+  "catalog_reference": "dining:vienna:v1",
+  "restaurants": [
+    {
+      "restaurant_id": "VIE-R01",
+      "name": "Ring Garden Bistro",
+      "area": "center",
+      "opening_time": "12:00",
+      "closing_time": "22:30",
+      "duration_minutes": 60,
+      "price_per_person_minor": 2100,
+      "dietary_tags": [
+        "vegetarian",
+        "vegan"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-19"
+    },
+    {
+      "restaurant_id": "VIE-R02",
+      "name": "Leopoldstadt Market Kitchen",
+      "area": "leopoldstadt",
+      "opening_time": "12:00",
+      "closing_time": "22:30",
+      "duration_minutes": 60,
+      "price_per_person_minor": 2400,
+      "dietary_tags": [
+        "vegetarian",
+        "gluten_free"
+      ],
+      "source": "synthetic_fixture",
+      "checked_at": "2026-12-19"
+    }
+  ]
+}

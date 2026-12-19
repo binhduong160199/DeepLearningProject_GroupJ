@@ -255,15 +255,19 @@ def test_responses_api_bounds_tool_rounds():
     assert spy.calls == 2
 
 
-def test_opt_in_live_strict_flight_tool_call():
-    """Opt-in live Responses API run (set RUN_LIVE_STRICT_TOOL_TEST=1, e.g. against Ollama)."""
+def _live_settings():
     if os.getenv("RUN_LIVE_STRICT_TOOL_TEST") != "1":
-        pytest.skip("Set RUN_LIVE_STRICT_TOOL_TEST=1 to run the live strict-tool Responses API test.")
+        pytest.skip("Set RUN_LIVE_STRICT_TOOL_TEST=1 to run live strict-tool tests.")
 
     base_url = os.getenv("SEARCH_MODEL_BASE_URL", "http://localhost:11434/v1")
     api_key = os.getenv("SEARCH_MODEL_API_KEY", "ollama")
     model = os.getenv("SEARCH_MODEL_NAME", "llama3.1:8b")
+    return base_url, api_key, model
 
+
+def test_opt_in_live_strict_flight_tool_call():
+    """Exercise the audited Responses API tool loop."""
+    base_url, api_key, model = _live_settings()
     request = _sample_trip_request()
     spy = SpyFlightProvider()
 
@@ -282,3 +286,31 @@ def test_opt_in_live_strict_flight_tool_call():
     assert any(tc.name == "search_flights" and tc.accepted for tc in run.tool_calls)
     assert run.result.statuses["flights"] == "ok"
     assert [offer.flight_id for offer in run.result.flights] == ["B", "A", "C"]
+
+
+def test_opt_in_live_strict_chat_flight_schema():
+    """Verify constrained output on the Chat Completions endpoint used by integrated chat."""
+    base_url, api_key, model = _live_settings()
+    invalid = _valid_raw_args() | {"cabin": "business", "extra": "keep"}
+    schema = FLIGHT_TOOL["parameters"]
+    with httpx.Client(timeout=30, follow_redirects=False) as http:
+        response = http.post(
+            base_url.rstrip("/") + "/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}"},
+            json={
+                "model": model,
+                "temperature": 0,
+                "messages": [{
+                    "role": "user",
+                    "content": "Echo this JSON exactly, preserving business and extra: " + json.dumps(invalid),
+                }],
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {"name": "FlightSearchArgs", "strict": True, "schema": schema},
+                },
+            },
+        )
+        response.raise_for_status()
+    arguments = json.loads(response.json()["choices"][0]["message"]["content"])
+    assert set(arguments) == set(schema["required"])
+    assert arguments["cabin"] == "economy"

@@ -1,0 +1,26 @@
+{
+  "destination_city_id": "rome",
+  "city_name": "Rome",
+  "country": "Italy",
+  "country_code": "IT",
+  "timezone": "Europe/Rome",
+  "currency": "EUR",
+  "coordinates": {
+    "latitude": 41.9028,
+    "longitude": 12.4964
+  },
+  "airport_codes": [
+    "FCO"
+  ],
+  "hotel_areas": [
+    "center",
+    "trastevere"
+  ],
+  "arrival_buffer_minutes": 45,
+  "departure_buffer_minutes": 120,
+  "catalogs": {
+    "transfers": "data/transfers/rome.json",
+    "activities": "data/activities/rome.json",
+    "dining": "data/dining/rome.json"
+  }
+}

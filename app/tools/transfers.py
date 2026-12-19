@@ -136,6 +136,8 @@ def find_airport_transfer(
     def make(mode, ready, depart, arrive, cost, reason=None):
         return TransferPlan(
             direction=direction, from_area=origin, to_area=end, mode=mode,
+            origin_iata=airport if arriving else None,
+            destination_iata=airport if not arriving else None,
             ready_at=ready, departure_at=depart, arrival_at=arrive,
             price_lines=(create_price_line(city_id, direction, mode, cost, reference),),
             fallback_reason=reason,
