@@ -28,7 +28,9 @@ DEMO_TRIPS = {
 DESTINATIONS = {city: {trip["airport"]} for city, trip in DEMO_TRIPS.items()}
 
 
-def integrated_graph(client=None, validator=None, timeout=15.0):
+def integrated_graph(client=None, validator=None, timeout=None):
+    if timeout is None:
+        timeout = float(os.getenv("MODEL_STAGE_TIMEOUT_SECONDS", "15"))
     provider = FixtureFlightProvider()
     search = (
         partial(run_structured_search, client=client, timeout=timeout, flight_provider=provider)
