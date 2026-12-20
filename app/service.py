@@ -1,5 +1,6 @@
 """Member 1 application entry points for the CLI and later frontends."""
 
+import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from time import monotonic
@@ -77,7 +78,7 @@ class TravelAssistant:
                     raise TimeoutError("The trip request timed out.")
                 decision = self.intake.interpret(
                     instruction, session, profile, self.coordinator.destinations,
-                    origins=self.coordinator.origins, remember=remember, timeout=min(remaining, 15),
+                    origins=self.coordinator.origins, remember=remember, timeout=min(remaining, float(os.getenv("COORDINATOR_TIMEOUT_SECONDS", "15"))),
                 )
 
                 if monotonic() >= deadline:

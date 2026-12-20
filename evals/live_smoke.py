@@ -114,6 +114,7 @@ def main():
         )
         assistant = TravelAssistant(
             coordinator, ModelIntake(client), integrated_graph(client, validator=validate).invoke,
+            request_timeout=float(os.getenv("BENCHMARK_TIMEOUT_SECONDS", "45")),
         )
         rows = [
             measure(assistant, exporter, case, f"{repetition}-{case[0]}")

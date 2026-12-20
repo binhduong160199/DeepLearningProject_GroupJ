@@ -25,6 +25,21 @@ EUR_BUDGET = re.compile(
     re.IGNORECASE,
 )
 
+EXPLICIT_ROUTE = re.compile(
+    r"\bfrom\s+(?P<origin>[A-Z]{3})\s+to\s+"
+    r"(?P<city>[A-Za-z][A-Za-z -]*?)\s+from\s+"
+    r"\d{4}-\d{2}-\d{2}\s+to\s+\d{4}-\d{2}-\d{2}\b",
+    re.IGNORECASE,
+)
+
+EXPLICIT_ONE_CARRY_ON = re.compile(
+    r"(?:^|[.!?;]\s+|\band\s+)"
+    r"(?:each|every)\s+(?:person|travell?er)\s+"
+    r"(?:needs?|requires?)\s+(?:one|1)\s+carry[- ]on"
+    r"(?:\s+bag)?\b",
+    re.IGNORECASE,
+)
+
 SYSTEM_PROMPT = """You are the Trip Coordinator for a travel planner.
 Return only a JSON object with keys patch and clarification.
 The patch contains only fields the current message sets, clears, or changes.
@@ -93,6 +108,41 @@ class ModelIntake:
             SYSTEM_PROMPT, json.dumps(context, ensure_ascii=False), IntakeDecision,
             timeout=timeout,
         )
+        if not remember:
+            route = EXPLICIT_ROUTE.search(message)
+            if route:
+                city = route.group("city").strip().lower()
+                origin = route.group("origin").upper()
+                airports = destinations.get(city, set())
+
+                if (origins is None or origin in origins) and len(airports) == 1:
+                    fields = decision.patch.model_dump(exclude_unset=True)
+                    fields.update(
+                        origin_iata=origin,
+                        destination_city_id=city,
+                        destination_iata=next(iter(airports)),
+                    )
+                    clarification = decision.clarification
+                    if clarification in {
+                        "Which airport are you departing from?",
+                        "Which airport are you flying to?",
+                        "Which city are you visiting?",
+                    }:
+                        clarification = None
+
+                    decision = IntakeDecision(
+                        patch=TripDraft.model_validate(fields),
+                        clarification=clarification,
+                    )
+
+        if not remember and EXPLICIT_ONE_CARRY_ON.search(message):
+            fields = decision.patch.model_dump(exclude_unset=True)
+            fields["carry_on_per_person"] = 1
+            decision = IntakeDecision(
+                patch=TripDraft.model_validate(fields),
+                clarification=decision.clarification,
+            )
+
         if budget_minor is None:
             return decision
         fields = decision.patch.model_dump(exclude_unset=True)
